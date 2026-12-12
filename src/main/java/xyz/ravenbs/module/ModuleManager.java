@@ -16,6 +16,7 @@ import xyz.ravenbs.module.impl.minigames.BedAura;
 import xyz.ravenbs.module.impl.movement.SafeWalk;
 import xyz.ravenbs.module.impl.movement.Speed;
 import xyz.ravenbs.module.impl.movement.Sprint;
+import xyz.ravenbs.module.impl.world.AutoBridge;
 import xyz.ravenbs.module.impl.world.Scaffold;
 import xyz.ravenbs.module.impl.world.FastBreak;
 import xyz.ravenbs.module.impl.other.AntiAFK;
@@ -80,7 +81,7 @@ public class ModuleManager {
 
     public static void onPostMotion(xyz.ravenbs.event.PostMotionEvent e) {
         for (Module m : getDispatchOrder()) {
-            if (m.isEnabled() && !isModuleFaulted(m)) {
+            if (needsMovementTicks(m)) {
                 try {
                     m.onPostMotion(e);
                 } catch (Throwable t) {
@@ -90,9 +91,13 @@ public class ModuleManager {
         }
     }
     
+    private static boolean needsMovementTicks(Module module) {
+        return (module.isEnabled() || module.hasPendingStop()) && !isModuleFaulted(module);
+    }
+
     public static void onPreUpdate() {
         for (Module m : getDispatchOrder()) {
-            if (m.isEnabled() && !isModuleFaulted(m)) {
+            if (needsMovementTicks(m)) {
                 try {
                     m.onPreUpdate();
                 } catch (Throwable t) {
@@ -104,7 +109,7 @@ public class ModuleManager {
     
     public static void onPostUpdate() {
         for (Module m : getDispatchOrder()) {
-            if (m.isEnabled() && !isModuleFaulted(m)) {
+            if (needsMovementTicks(m)) {
                 try {
                     m.onPostUpdate();
                 } catch (Throwable t) {
@@ -221,7 +226,7 @@ public class ModuleManager {
 
     public static void onWorldLeave() {
         for (Module module : getModules()) {
-            if (!module.isEnabled() || isModuleFaulted(module)) {
+            if (!needsMovementTicks(module)) {
                 continue;
             }
             try {
@@ -266,6 +271,7 @@ public class ModuleManager {
     public static AntiVoid antiVoid;
 
     // World
+    public static AutoBridge autoBridge;
     public static Scaffold scaffold;
     public static FastBreak fastBreak;
     
@@ -378,6 +384,7 @@ public class ModuleManager {
         addModule(new xyz.ravenbs.module.impl.render.BreakProgress());
 
         // --- World ---
+        addModule(autoBridge = new AutoBridge());
         addModule(scaffold = new Scaffold());
         addModule(fastBreak = new FastBreak());
         addModule(antiBot = new xyz.ravenbs.module.impl.world.AntiBot());
@@ -443,6 +450,15 @@ public class ModuleManager {
             LOGGER.debug("Module {} failed again during {}", module.getName(), phase, t);
         }
         module.disableAfterError();
+        if (module.hasPendingStop()) {
+            try {
+                module.onWorldLeave();
+            } catch (Throwable cleanupError) {
+                LOGGER.warn("Failed to cancel pending stop for {}", module.getName(), cleanupError);
+            } finally {
+                ModuleSafetyManager.releaseModule(module);
+            }
+        }
     }
 
     public static void clearModuleFault(Module module) {

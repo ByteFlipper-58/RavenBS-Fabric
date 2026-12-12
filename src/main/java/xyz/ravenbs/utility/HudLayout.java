@@ -1,5 +1,6 @@
 package xyz.ravenbs.utility;
 
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -25,6 +26,12 @@ public final class HudLayout {
         owner.registerSetting(x);
         owner.registerSetting(y);
         owner.registerSetting(scale);
+    }
+
+    public void visibleWhen(BooleanSupplier condition) {
+        x.visibleWhen(condition);
+        y.visibleWhen(condition);
+        scale.visibleWhen(condition);
     }
 
     public int getX() {

@@ -2,10 +2,20 @@ package xyz.ravenbs.module.setting;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonElement;
+import java.util.function.BooleanSupplier;
 
 public abstract class Setting {
     public String name;
     public boolean visible = true;
+    private BooleanSupplier visibility;
+
+    public void visibleWhen(BooleanSupplier visibility) {
+        this.visibility = visibility;
+    }
+
+    public boolean isVisible() {
+        return visible && (visibility == null || visibility.getAsBoolean());
+    }
     private String storageId = "";
 
     public Setting(String name) {
@@ -48,6 +58,12 @@ public abstract class Setting {
     }
 
     // Abstract methods for saving/loading
+    public String getTooltip() {
+        String key = "raven.setting." + name.toLowerCase(java.util.Locale.ROOT).replace(" ", "_") + ".desc";
+        return net.minecraft.client.resource.language.I18n.hasTranslation(key)
+                ? net.minecraft.client.resource.language.I18n.translate(key)
+                : "";
+    }
     public abstract void loadProfile(JsonObject data);
     public abstract JsonObject toJson();
 }

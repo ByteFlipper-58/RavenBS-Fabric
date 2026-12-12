@@ -40,12 +40,12 @@ public class ColorComponent extends Component {
         int y = parent.getParent().getCurrentY() + parent.getParent().height + parent.getOffset() + this.offset - parent.getParent().getCurrentScrollY();
         
         // Visibility Check
-        if (y < parent.getParent().getCurrentY() + parent.getParent().height) return;
+        if (!parent.getParent().isRowVisible(y, getHeight())) return;
 
         int width = parent.getParent().getCurrentWidth();
         int height = 16;
         
-        isHovered = isHovering(mouseX, mouseY, x, y, width, height);
+        isHovered = parent.getParent().isMouseWithinClip(mouseY) && isHovering(mouseX, mouseY, x, y, width, height);
 
         // Render Header
         context.fill(x, y, x + width, y + height, new Color(0, 0, 0, 140).getRGB());
@@ -80,7 +80,7 @@ public class ColorComponent extends Component {
         int width = parent.getParent().getCurrentWidth();
         int height = 16;
         
-        if (isHovering(mouseX, mouseY, x, y, width, height)) {
+        if (parent.getParent().isMouseWithinClip(mouseY) && isHovering(mouseX, mouseY, x, y, width, height)) {
             if (button == 1) { // Right click to expand/collapse
                 isExpanded = !isExpanded;
                 return true;

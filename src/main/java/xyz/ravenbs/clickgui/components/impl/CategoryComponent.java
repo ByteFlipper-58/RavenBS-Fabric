@@ -158,12 +158,20 @@ public class CategoryComponent {
     private Integer layoutY = null;
     private Integer layoutWidth = null;
     private Integer layoutScrollY = null;
+    private Integer clipMinY = null;
+    private Integer clipMaxY = null;
 
     public void setLayoutOverride(int x, int y, int width, int scrollY) {
+        setLayoutOverride(x, y, width, scrollY, null, null);
+    }
+
+    public void setLayoutOverride(int x, int y, int width, int scrollY, Integer clipMinY, Integer clipMaxY) {
         this.layoutX = x;
         this.layoutY = y;
         this.layoutWidth = width;
         this.layoutScrollY = scrollY;
+        this.clipMinY = clipMinY;
+        this.clipMaxY = clipMaxY;
     }
 
     public void clearLayoutOverride() {
@@ -171,6 +179,28 @@ public class CategoryComponent {
         this.layoutY = null;
         this.layoutWidth = null;
         this.layoutScrollY = null;
+        this.clipMinY = null;
+        this.clipMaxY = null;
+    }
+
+    public boolean isRowVisible(int rowY, int rowHeight) {
+        int minY = clipMinY != null ? clipMinY : getCurrentY() + height;
+        int maxY = clipMaxY != null
+                ? clipMaxY
+                : (MinecraftClient.getInstance().currentScreen != null
+                        ? MinecraftClient.getInstance().currentScreen.height
+                        : Integer.MAX_VALUE);
+        return rowY + rowHeight > minY && rowY < maxY;
+    }
+
+    public boolean isMouseWithinClip(double mouseY) {
+        int minY = clipMinY != null ? clipMinY : getCurrentY() + height;
+        int maxY = clipMaxY != null
+                ? clipMaxY
+                : (MinecraftClient.getInstance().currentScreen != null
+                        ? MinecraftClient.getInstance().currentScreen.height
+                        : Integer.MAX_VALUE);
+        return mouseY >= minY && mouseY < maxY;
     }
 
     public int getCurrentX() {

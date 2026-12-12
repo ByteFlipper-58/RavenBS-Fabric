@@ -28,7 +28,8 @@ public class StringComponent extends Component {
         int width = parent.getParent().getCurrentWidth();
         int height = 16;
         
-        boolean isHovered = isHovering(mouseX, mouseY, x, y, width, height);
+        if (!parent.getParent().isRowVisible(y, height)) return;
+        boolean isHovered = parent.getParent().isMouseWithinClip(mouseY) && isHovering(mouseX, mouseY, x, y, width, height);
 
         // Background
         context.fill(x, y, x + width, y + height, new Color(0, 0, 0, 140).getRGB());
@@ -75,7 +76,8 @@ public class StringComponent extends Component {
         int width = parent.getParent().getCurrentWidth();
         int height = 16;
 
-        if (isHovering(mouseX, mouseY, x, y, width, height) && button == 0) {
+        if (parent.getParent().isRowVisible(y, height) && parent.getParent().isMouseWithinClip(mouseY)
+                && isHovering(mouseX, mouseY, x, y, width, height) && button == 0) {
             isFocused = !isFocused;
             return true;
         } else if (isFocused) {

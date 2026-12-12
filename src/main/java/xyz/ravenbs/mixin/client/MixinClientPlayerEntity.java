@@ -10,6 +10,8 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.MovementType;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -117,6 +119,15 @@ public abstract class MixinClientPlayerEntity extends AbstractClientPlayerEntity
     }
 
     @Override
+    protected Vec3d adjustMovementForSneaking(Vec3d movement, MovementType type) {
+        Vec3d adjusted = super.adjustMovementForSneaking(movement, type);
+        if ((type == MovementType.SELF || type == MovementType.PLAYER) && ModuleManager.autoBridge != null) {
+            return ModuleManager.autoBridge.limitBridgeMovement(adjusted);
+        }
+        return adjusted;
+    }
+
+    @Override
     public boolean clipAtLedge() {
         // SafeWalk Implementation
         // In 1.20, ClientPlayerEntity overrides this method (which likely comes from PlayerEntity).
@@ -132,6 +143,9 @@ public abstract class MixinClientPlayerEntity extends AbstractClientPlayerEntity
                 safe = true;
             }
             
+            if (!safe && ModuleManager.autoBridge != null && ModuleManager.autoBridge.isSafeWalkActive()) {
+                safe = true;
+            }
             if (safe) return true;
         } catch (Exception ignored) {}
         

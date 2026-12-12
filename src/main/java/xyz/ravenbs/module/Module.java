@@ -84,6 +84,11 @@ public abstract class Module {
     public boolean isEnabled() {
         return enabled;
     }
+
+    /** A disabled module may need movement callbacks briefly to finish a landing. */
+    public boolean hasPendingStop() {
+        return false;
+    }
     
     public void setEnabled(boolean enabled) {
         setEnabled(enabled, false);
