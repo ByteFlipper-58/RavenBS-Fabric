@@ -1,0 +1,38 @@
+plugins {
+    id "dev.kikugie.stonecutter"
+}
+
+stonecutter.active "1.20.1" /* [SC] DO NOT EDIT */
+
+tasks.register("clean", Delete) {
+    dependsOn stonecutter.tasks.named("clean")
+    delete layout.buildDirectory
+}
+
+tasks.register("test") {
+    group = "verification"
+    description = "Runs tests for every configured Minecraft version."
+    dependsOn stonecutter.tasks.named("test")
+}
+
+tasks.register("remapJar", Copy) {
+    group = "build"
+    description = "Builds and collects remapped release JARs for every configured Minecraft version."
+    dependsOn stonecutter.tasks.named("remapJar")
+
+    from(fileTree("versions") {
+        include "*/build/libs/*.jar"
+        exclude "*/build/libs/*-sources.jar"
+        exclude "*/build/libs/*-dev.jar"
+    })
+    into layout.buildDirectory.dir("libs")
+    includeEmptyDirs = false
+    eachFile { details -> details.path = details.name }
+}
+
+tasks.register("build") {
+    group = "build"
+    description = "Builds and verifies every configured Minecraft version."
+    dependsOn stonecutter.tasks.named("build")
+    dependsOn tasks.named("remapJar")
+}

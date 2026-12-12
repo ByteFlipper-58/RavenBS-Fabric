@@ -3,7 +3,6 @@ package xyz.ravenbs.module.impl.movement;
 import xyz.ravenbs.module.Module;
 import xyz.ravenbs.module.ModuleCategory;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.util.InputUtil;
 
 public class InvMove extends Module {
     public InvMove() {
@@ -44,8 +43,8 @@ public class InvMove extends Module {
     }
 
     private void syncKey(net.minecraft.client.option.KeyBinding key) {
-        boolean pressed = InputUtil.isKeyPressed(
-                mc.getWindow().getHandle(),
+        boolean pressed = xyz.ravenbs.platform.input.InputBridge.isKeyPressed(
+                mc,
                 ((xyz.ravenbs.mixin.client.MixinKeyBindingAccessor) key).getBoundKey().getCode()
         );
         key.setPressed(pressed);

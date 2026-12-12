@@ -5,7 +5,7 @@ import xyz.ravenbs.module.ModuleCategory;
 import xyz.ravenbs.module.setting.impl.ButtonSetting;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
 import xyz.ravenbs.utility.RenderUtils;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -82,10 +82,10 @@ public class Xray extends Module {
     }
 
     @Override
-    public void onRenderWorld(WorldRenderContext context) {
+    public void onRenderWorld(WorldRenderFrame context) {
         if (blocks.isEmpty()) return;
         
-        Vec3d camera = context.camera().getPos();
+        Vec3d camera = xyz.ravenbs.platform.world.PositionBridge.camera(context.camera());
         
         for (BlockPos pos : blocks) {
             Block block = mc.world.getBlockState(pos).getBlock();
@@ -106,7 +106,7 @@ public class Xray extends Module {
             );
             
             context.matrixStack().push();
-            RenderUtils.drawBox(context.matrixStack(), box, r, g, b, 1.0f);
+            RenderUtils.drawBox(context, box, r, g, b, 1.0f);
             context.matrixStack().pop();
         }
     }

@@ -44,11 +44,11 @@ public class BridgeInfo extends Module {
     }
 
     private void renderText(DrawContext context, String text, int x, int y, float scale) {
-        context.getMatrices().push();
-        context.getMatrices().translate(x, y, 0);
-        context.getMatrices().scale(scale, scale, 1.0f);
+        xyz.ravenbs.platform.render.GuiRenderBridge.push(context);
+        xyz.ravenbs.platform.render.GuiRenderBridge.translate(context, x, y);
+        xyz.ravenbs.platform.render.GuiRenderBridge.scale(context, scale, scale);
         context.drawText(mc.textRenderer, text, 0, 0, -1, true);
-        context.getMatrices().pop();
+        xyz.ravenbs.platform.render.GuiRenderBridge.pop(context);
     }
     
     private String getBlocksToBlock() {

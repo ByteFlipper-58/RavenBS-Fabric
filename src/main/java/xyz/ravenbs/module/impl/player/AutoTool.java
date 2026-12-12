@@ -43,7 +43,7 @@ public class AutoTool extends Module {
         }
         
         if (bestSlot != -1 && bestSpeed > heldSpeed) {
-            mc.player.getInventory().selectedSlot = bestSlot;
+            xyz.ravenbs.platform.inventory.InventoryBridge.setSelectedSlot(mc.player.getInventory(), bestSlot);
         }
     }
 }

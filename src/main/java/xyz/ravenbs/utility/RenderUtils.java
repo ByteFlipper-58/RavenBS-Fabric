@@ -6,7 +6,7 @@ import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 
 import net.minecraft.client.MinecraftClient;
 import java.awt.Color;
@@ -30,7 +30,11 @@ public class RenderUtils {
         return Color.HSBtoRGB((time % (1000L * speed)) / (1000.0f * speed), 0.8f, 0.8f);
     }
 
-    public static void drawBox(MatrixStack matrices, net.minecraft.util.math.Box box, float red, float green, float blue, float alpha) {
+    public static void drawBox(WorldRenderFrame context, net.minecraft.util.math.Box box, float red, float green, float blue, float alpha) {
+        //? if >=1.21.11 {
+        /*xyz.ravenbs.platform.render.ModernLineRenderer.drawBox(context, box, red, green, blue, alpha);
+        *///?} else {
+        MatrixStack matrices = context.matrixStack();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         
@@ -46,9 +50,11 @@ public class RenderUtils {
         tessellator.draw();
         
         RenderSystem.disableBlend();
+        //?}
     }
     
     // Internal helper made public for batching
+    //? if <1.21.11 {
     public static void drawBoxLines(BufferBuilder buffer, MatrixStack matrices, net.minecraft.util.math.Box box, float r, float g, float b, float a) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         float x1 = (float)box.minX;
@@ -88,9 +94,16 @@ public class RenderUtils {
         buffer.vertex(matrix, x1, y1, z2).color(r, g, b, a).next();
         buffer.vertex(matrix, x1, y2, z2).color(r, g, b, a).next();
     }
+    //?}
     
     // New Helper for ChestESP
-    public static void drawBoxLines(WorldRenderContext context, net.minecraft.util.math.Box box, Color color) {
+    public static void drawBoxLines(WorldRenderFrame context, net.minecraft.util.math.Box box, Color color) {
+        //? if >=1.21.11 {
+        /*Vec3d camPos = xyz.ravenbs.platform.world.PositionBridge.camera(context.camera());
+        xyz.ravenbs.platform.render.ModernLineRenderer.drawBox(context, box.offset(-camPos.x, -camPos.y, -camPos.z),
+                color.getRed() / 255f, color.getGreen() / 255f,
+                color.getBlue() / 255f, color.getAlpha() / 255f);
+        *///?} else {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         
@@ -103,7 +116,7 @@ public class RenderUtils {
         buffer.begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION_COLOR);
         
         Camera camera = context.camera();
-        Vec3d camPos = camera.getPos();
+        Vec3d camPos = xyz.ravenbs.platform.world.PositionBridge.camera(camera);
         
         // matrixStack is typically camera-relative or absolutely positioned depending on event.
         // In WorldRenderContext, valid MatrixStack is usually provided.
@@ -130,10 +143,21 @@ public class RenderUtils {
         
         tessellator.draw();
         RenderSystem.disableBlend();
+        //?}
     }
     
     // New Helper for Tracers
-    public static void drawTracerLine(WorldRenderContext context, Vec3d target, Color color) {
+    public static void drawTracerLine(WorldRenderFrame context, Vec3d target, Color color) {
+        //? if >=1.21.11 {
+        /*Vec3d camPos = xyz.ravenbs.platform.world.PositionBridge.camera(context.camera());
+        // A vertex exactly at the camera origin lies behind the near clip plane on the
+        // modern renderer, which can cause the complete tracer primitive to be discarded.
+        Vec3d start = Vec3d.fromPolar(context.camera().getPitch(), context.camera().getYaw())
+                .multiply(0.25);
+        xyz.ravenbs.platform.render.ModernLineRenderer.drawSegment(context, start, target.subtract(camPos),
+                color.getRed() / 255f, color.getGreen() / 255f,
+                color.getBlue() / 255f, color.getAlpha() / 255f);
+        *///?} else {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         
@@ -145,7 +169,7 @@ public class RenderUtils {
         buffer.begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION_COLOR);
         
         Camera camera = context.camera();
-        Vec3d camPos = camera.getPos();
+        Vec3d camPos = xyz.ravenbs.platform.world.PositionBridge.camera(camera);
         
         MatrixStack matrices = context.matrixStack();
         Matrix4f matrix = matrices.peek().getPositionMatrix();
@@ -173,13 +197,23 @@ public class RenderUtils {
         
         tessellator.draw();
         RenderSystem.disableBlend();
+        //?}
     }
 
 
-    public static void drawBlockBox(MatrixStack matrices, net.minecraft.util.math.BlockPos pos, Color color) {
+    public static void drawBlockBox(WorldRenderFrame context, net.minecraft.util.math.BlockPos pos, Color color) {
         // Calculate relative pos
-        Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        Vec3d camPos = camera.getPos();
+        Camera camera = context.camera();
+        Vec3d camPos = xyz.ravenbs.platform.world.PositionBridge.camera(camera);
+        net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(
+                pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z,
+                pos.getX() + 1 - camPos.x, pos.getY() + 1 - camPos.y, pos.getZ() + 1 - camPos.z);
+        //? if >=1.21.11 {
+        /*xyz.ravenbs.platform.render.ModernLineRenderer.drawBox(context, box,
+                color.getRed() / 255f, color.getGreen() / 255f,
+                color.getBlue() / 255f, color.getAlpha() / 255f);
+        *///?} else {
+        MatrixStack matrices = context.matrixStack();
         
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
@@ -193,28 +227,28 @@ public class RenderUtils {
         
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         
-        double x = pos.getX() - camPos.x;
-        double y = pos.getY() - camPos.y;
-        double z = pos.getZ() - camPos.z;
-        
-        net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(x, y, z, x + 1, y + 1, z + 1);
-        
         drawBoxLines(buffer, matrices, box, color.getRed()/255f, color.getGreen()/255f, color.getBlue()/255f, color.getAlpha()/255f);
         
         tessellator.draw();
         RenderSystem.disableBlend();
+        //?}
     }
     
-    public static void drawEntityBox(MatrixStack matrices, net.minecraft.entity.Entity entity, Color color) {
-        Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        Vec3d camPos = camera.getPos();
-        
-        double x = net.minecraft.util.math.MathHelper.lerp(MinecraftClient.getInstance().getTickDelta(), entity.prevX, entity.getX()) - camPos.x;
-        double y = net.minecraft.util.math.MathHelper.lerp(MinecraftClient.getInstance().getTickDelta(), entity.prevY, entity.getY()) - camPos.y;
-        double z = net.minecraft.util.math.MathHelper.lerp(MinecraftClient.getInstance().getTickDelta(), entity.prevZ, entity.getZ()) - camPos.z;
+    public static void drawEntityBox(WorldRenderFrame context, net.minecraft.entity.Entity entity, Color color) {
+        Camera camera = context.camera();
+        Vec3d camPos = xyz.ravenbs.platform.world.PositionBridge.camera(camera);
+        Vec3d previous = xyz.ravenbs.platform.world.PositionBridge.lastRenderPosition(entity);
+        double x = net.minecraft.util.math.MathHelper.lerp(context.tickDelta(), previous.x, entity.getX()) - camPos.x;
+        double y = net.minecraft.util.math.MathHelper.lerp(context.tickDelta(), previous.y, entity.getY()) - camPos.y;
+        double z = net.minecraft.util.math.MathHelper.lerp(context.tickDelta(), previous.z, entity.getZ()) - camPos.z;
         
         net.minecraft.util.math.Box box = entity.getBoundingBox().offset(-entity.getX() + x, -entity.getY() + y, -entity.getZ() + z);
-        
+        //? if >=1.21.11 {
+        /*xyz.ravenbs.platform.render.ModernLineRenderer.drawBox(context, box,
+                color.getRed() / 255f, color.getGreen() / 255f,
+                color.getBlue() / 255f, color.getAlpha() / 255f);
+        *///?} else {
+        MatrixStack matrices = context.matrixStack();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         
@@ -229,5 +263,6 @@ public class RenderUtils {
         
         tessellator.draw();
         RenderSystem.disableBlend();
+        //?}
     }
 }

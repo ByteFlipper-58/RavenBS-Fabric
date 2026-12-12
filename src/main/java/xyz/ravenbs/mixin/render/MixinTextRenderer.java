@@ -18,7 +18,11 @@ public class MixinTextRenderer {
     // Simplest: Modify 'text' variable in the main 'draw' method.
     // public int draw(String text, float x, float y, int color, boolean shadow, Matrix4f matrix, VertexConsumerProvider vertexConsumers, TextRenderer.TextLayerType layerType, int backgroundColor, int light)
     
+    //? if >=1.21.11 {
+    /*@ModifyVariable(method = "draw(Ljava/lang/String;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/render/VertexConsumerProvider;Lnet/minecraft/client/font/TextRenderer$TextLayerType;II)V", at = @At("HEAD"), argsOnly = true)
+    *///?} else {
     @ModifyVariable(method = "draw(Ljava/lang/String;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/render/VertexConsumerProvider;Lnet/minecraft/client/font/TextRenderer$TextLayerType;II)I", at = @At("HEAD"), argsOnly = true)
+    //?}
     private String modifyText(String text) {
         if (ModuleManager.nameHider != null && ModuleManager.nameHider.isEnabled() && text != null) {
             return NameHider.format(text);

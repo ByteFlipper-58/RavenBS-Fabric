@@ -12,7 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinInGameHud {
 
     @Inject(method = "render", at = @At("RETURN"))
-    private void onRender(DrawContext context, float tickDelta, CallbackInfo ci) {
+    private void onRender(
+        DrawContext context,
+        /*? >=1.21.11 {*//*net.minecraft.client.render.RenderTickCounter tickCounter*//*?} else {*/float tickDelta/*?}*/,
+        CallbackInfo ci
+    ) {
         NotificationManager.render(context);
     }
 }

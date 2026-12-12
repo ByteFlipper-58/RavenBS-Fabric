@@ -5,7 +5,7 @@ import xyz.ravenbs.module.ModuleCategory;
 import xyz.ravenbs.module.setting.impl.ButtonSetting;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
 import xyz.ravenbs.utility.Utils;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.util.math.MatrixStack;
@@ -30,7 +30,7 @@ public class NameTags extends Module {
     }
 
     @Override
-    public void onRenderWorld(WorldRenderContext context) {
+    public void onRenderWorld(WorldRenderFrame context) {
          // NameTags in Fabric 1.20 are best handled by mixing into EntityRenderer or using WorldRender events 
          // and manually drawing text billboards.
          // Since we want to hide vanilla nametags, we often need a Mixin to cancel vanilla rendering.
@@ -47,13 +47,13 @@ public class NameTags extends Module {
          }
     }
     
-    private void renderNameTag(PlayerEntity player, WorldRenderContext context) {
+    private void renderNameTag(PlayerEntity player, WorldRenderFrame context) {
         Camera camera = context.camera();
-        Vec3d camPos = camera.getPos();
-        Vec3d targetPos = player.getPos().add(0, player.getHeight() + 0.5, 0);
+        Vec3d camPos = xyz.ravenbs.platform.world.PositionBridge.camera(camera);
+        Vec3d targetPos = xyz.ravenbs.platform.world.PositionBridge.entity(player).add(0, player.getHeight() + 0.5, 0);
         
         // Check visibility
-        if (camera.getPos().distanceTo(targetPos) > 100) return;
+        if (camPos.distanceTo(targetPos) > 100) return;
         
         MatrixStack matrices = context.matrixStack();
         matrices.push();

@@ -45,7 +45,7 @@ public class HUD extends Module {
     }
 
     public void onRender(DrawContext context, float tickDelta) {
-        if (!this.isEnabled() || mc.options.debugEnabled) return;
+        if (!this.isEnabled() || xyz.ravenbs.platform.client.ClientStateBridge.isDebugHudVisible(mc)) return;
 
         // Render Watermark
         if (showWatermark.isToggled()) {

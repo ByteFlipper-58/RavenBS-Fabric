@@ -28,7 +28,7 @@ public class Sprint extends Module {
     public void onDisable() {
         if (mc.options != null && mc.getWindow() != null) {
             int keyCode = ((xyz.ravenbs.mixin.client.MixinKeyBindingAccessor) mc.options.sprintKey).getBoundKey().getCode();
-            boolean pressed = net.minecraft.client.util.InputUtil.isKeyPressed(mc.getWindow().getHandle(), keyCode);
+            boolean pressed = xyz.ravenbs.platform.input.InputBridge.isKeyPressed(mc, keyCode);
             ModuleSafetyManager.setKeyPressed(this, mc.options.sprintKey, pressed);
         }
     }

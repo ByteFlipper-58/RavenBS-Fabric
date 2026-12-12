@@ -4,13 +4,11 @@ import xyz.ravenbs.module.Module;
 import xyz.ravenbs.module.ModuleCategory;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
 import xyz.ravenbs.utility.Utils;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.ToolItem;
 import net.minecraft.screen.slot.SlotActionType;
+import xyz.ravenbs.platform.item.ItemBridge;
 
 import java.util.Arrays;
 import java.util.List;
@@ -53,7 +51,7 @@ public class InvManager extends Module {
         
         for (int i = 0; i < 4; i++) {
             int armorSlot = armorSlots[i];
-            ItemStack currentArmor = mc.player.getInventory().getArmorStack(3 - i); // Helmet is index 3 in list? No, getArmorStack checks specific.
+            ItemStack currentArmor = ItemBridge.getArmorStack(mc.player, 3 - i);
             // Indices: 0: boots, 1: leggings, 2: chestplate, 3: helmet
             
             int bestSlot = -1;
@@ -62,10 +60,9 @@ public class InvManager extends Module {
             // Search inventory (9 to 44)
             for (int slot = 9; slot < 45; slot++) {
                 ItemStack stack = mc.player.getInventory().getStack(slot); // Logic mapping might differ for slot ID vs Inventory ID
-                if (stack.getItem() instanceof ArmorItem) {
-                    ArmorItem armor = (ArmorItem) stack.getItem();
+                if (ItemBridge.isArmor(stack)) {
                     // Check type
-                    if (armor.getSlotType().getEntitySlotId() == i) { // Not quite right API
+                    if (ItemBridge.getArmorSlot(stack).getEntitySlotId() == i) { // Not quite right API
                          // Manual check
                          // If slot=5 (Helm), we need HEAD. 
                          // Fabric/Yarn: getSlotType() -> EquipmentSlot
@@ -95,8 +92,6 @@ public class InvManager extends Module {
     }
     
     private int getArmorProtection(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return -1;
-        if (!(stack.getItem() instanceof ArmorItem)) return -1;
-        return ((ArmorItem) stack.getItem()).getProtection();
+        return ItemBridge.getArmorProtection(stack);
     }
 }

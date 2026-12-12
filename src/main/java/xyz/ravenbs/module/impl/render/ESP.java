@@ -6,7 +6,7 @@ import xyz.ravenbs.module.setting.impl.ButtonSetting;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
 import xyz.ravenbs.utility.RenderUtils;
 import xyz.ravenbs.utility.Utils;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
@@ -30,7 +30,7 @@ public class ESP extends Module {
     }
 
     @Override
-    public void onRenderWorld(WorldRenderContext context) {
+    public void onRenderWorld(WorldRenderFrame context) {
         if (!box.isToggled()) return;
         
         for (Entity entity : mc.world.getEntities()) {
@@ -45,12 +45,12 @@ public class ESP extends Module {
             }
             
             if (render) {
-                Vec3d prevPos = new Vec3d(entity.prevX, entity.prevY, entity.prevZ);
+                Vec3d prevPos = xyz.ravenbs.platform.world.PositionBridge.lastRenderPosition(entity);
                 Vec3d curPos = new Vec3d(entity.getX(), entity.getY(), entity.getZ());
                 
                 Vec3d interp = prevPos.lerp(curPos, context.tickDelta());
                 
-                Vec3d camera = context.camera().getPos();
+                Vec3d camera = xyz.ravenbs.platform.world.PositionBridge.camera(context.camera());
                 
                 // Relative position
                 double x = interp.x - camera.x;
@@ -76,7 +76,7 @@ public class ESP extends Module {
                 float g = ((c >> 8) & 0xFF) / 255f;
                 float b = (c & 0xFF) / 255f;
                 
-                RenderUtils.drawBox(context.matrixStack(), renderBox, r, g, b, 1.0f);
+                RenderUtils.drawBox(context, renderBox, r, g, b, 1.0f);
                 context.matrixStack().pop();
             }
         }

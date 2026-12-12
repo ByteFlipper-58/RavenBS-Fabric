@@ -1,6 +1,6 @@
 package xyz.ravenbs.module.impl.minigames;
 
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.BlockItem;
@@ -98,13 +98,13 @@ public class SpeedBuilders extends Module {
     }
 
     @Override
-    public void onRenderWorld(WorldRenderContext context) {
+    public void onRenderWorld(WorldRenderFrame context) {
         if (!heldBlockEsp.isToggled() || heldBlockMatches.isEmpty() || !(mc.player.getMainHandStack().getItem() instanceof BlockItem)) {
             return;
         }
 
         for (BlockPos pos : heldBlockMatches) {
-            RenderUtils.drawBlockBox(context.matrixStack(), pos, new Color(90, 200, 255, 180));
+            RenderUtils.drawBlockBox(context, pos, new Color(90, 200, 255, 180));
         }
     }
 

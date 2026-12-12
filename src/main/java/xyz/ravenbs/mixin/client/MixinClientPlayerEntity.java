@@ -105,7 +105,10 @@ public abstract class MixinClientPlayerEntity extends AbstractClientPlayerEntity
         ModuleManager.onPostMotion(new PostMotionEvent());
     }
     
-    @Redirect(method = "tickMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z"))
+    @Redirect(
+        method = /*? >=1.21.11 {*//*"applyMovementSpeedFactors"*//*?} else {*/"tickMovement"/*?}*/,
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z")
+    )
     private boolean redirectIsUsingItem(ClientPlayerEntity instance) {
         if (ModuleManager.noSlow != null && ModuleManager.noSlow.isEnabled()) {
             return false; // Pretend we are not using item so we don't slow down

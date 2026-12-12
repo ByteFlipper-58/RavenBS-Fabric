@@ -20,7 +20,7 @@ public class BedESP extends Module {
     }
 
     @Override
-    public void onRenderWorld(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
+    public void onRenderWorld(xyz.ravenbs.platform.render.WorldRenderFrame context) {
         if (mc.world == null) return;
 
         int mode = (int) style.getInput(); // 0=Box, 1=Chams, 2=Both
@@ -28,7 +28,7 @@ public class BedESP extends Module {
 
         for (BlockEntity be : xyz.ravenbs.utility.Utils.getAllBlockEntities()) {
             if (be instanceof BedBlockEntity) {
-                RenderUtils.drawBlockBox(context.matrixStack(), be.getPos(), java.awt.Color.RED);
+                RenderUtils.drawBlockBox(context, be.getPos(), java.awt.Color.RED);
             }
         }
     }

@@ -1,6 +1,5 @@
 package xyz.ravenbs.module.impl.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import xyz.ravenbs.module.Module;
 import xyz.ravenbs.module.ModuleCategory;
 import xyz.ravenbs.module.impl.combat.KillAura;
@@ -89,8 +88,7 @@ public class TargetHUD extends Module {
             try {
                 net.minecraft.client.network.PlayerListEntry entry = mc.getNetworkHandler().getPlayerListEntry(target.getUuid());
                 if (entry != null) {
-                    RenderSystem.setShaderTexture(0, entry.getSkinTexture());
-                    context.drawTexture(entry.getSkinTexture(), x + 5, y + 5, 32, 32, 8, 8, 8, 8, 64, 64);
+                    xyz.ravenbs.platform.render.PlayerSkinBridge.drawHead(context, entry, x + 5, y + 5, 32);
                 }
             } catch (Exception ignored) {}
         }
@@ -136,7 +134,7 @@ public class TargetHUD extends Module {
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-            this.renderBackground(context);
+            this.renderBackground(context/*? >=1.21.11 {*//*, mouseX, mouseY, delta*//*?}*/);
             
             // Draw fake target HUD
             int width = 120;
@@ -147,7 +145,7 @@ public class TargetHUD extends Module {
             context.fill(x, y, x + width, y + height, new Color(0, 0, 0, 120).getRGB());
             context.drawText(mc.textRenderer, "Target Name", x + 40, y + 8, -1, true);
             context.fill(x + 40, y + 25, x + 110, y + 33, new Color(0, 255, 0).getRGB());
-            context.drawBorder(x, y, width, height, new Color(255, 255, 255).getRGB());
+            xyz.ravenbs.platform.render.GuiRenderBridge.drawBorder(context, x, y, width, height, new Color(255, 255, 255).getRGB());
             
             context.drawCenteredTextWithShadow(mc.textRenderer, "Drag to move. ESC to save.", this.width / 2, this.height / 2, -1);
             
@@ -155,29 +153,37 @@ public class TargetHUD extends Module {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean /*? >=1.21.11 {*//*mouseClicked(net.minecraft.client.gui.Click click, boolean doubled)*//*?} else {*/mouseClicked(double mouseX, double mouseY, int button)/*?}*/ {
+            //? if >=1.21.11 {
+            /*double mouseX = click.x();
+            double mouseY = click.y();
+            *///?}
             if (mouseX >= posX && mouseX <= posX + 120 && mouseY >= posY && mouseY <= posY + 50) {
                 dragging = true;
                 dragX = (int)mouseX - posX;
                 dragY = (int)mouseY - posY;
                 return true;
             }
-            return super.mouseClicked(mouseX, mouseY, button);
+            return /*? >=1.21.11 {*//*super.mouseClicked(click, doubled)*//*?} else {*/super.mouseClicked(mouseX, mouseY, button)/*?}*/;
         }
 
         @Override
-        public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        public boolean /*? >=1.21.11 {*//*mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY)*//*?} else {*/mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY)/*?}*/ {
+            //? if >=1.21.11 {
+            /*double mouseX = click.x();
+            double mouseY = click.y();
+            *///?}
             if (dragging) {
                 posX = (int)mouseX - dragX;
                 posY = (int)mouseY - dragY;
             }
-            return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+            return /*? >=1.21.11 {*//*super.mouseDragged(click, deltaX, deltaY)*//*?} else {*/super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)/*?}*/;
         }
 
         @Override
-        public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        public boolean /*? >=1.21.11 {*//*mouseReleased(net.minecraft.client.gui.Click click)*//*?} else {*/mouseReleased(double mouseX, double mouseY, int button)/*?}*/ {
             dragging = false;
-            return super.mouseReleased(mouseX, mouseY, button);
+            return /*? >=1.21.11 {*//*super.mouseReleased(click)*//*?} else {*/super.mouseReleased(mouseX, mouseY, button)/*?}*/;
         }
     }
 }

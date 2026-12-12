@@ -84,7 +84,7 @@ public class STap extends Module {
         }
 
         int keyCode = ((xyz.ravenbs.mixin.client.MixinKeyBindingAccessor) mc.options.backKey).getBoundKey().getCode();
-        boolean pressed = net.minecraft.client.util.InputUtil.isKeyPressed(mc.getWindow().getHandle(), keyCode);
+        boolean pressed = xyz.ravenbs.platform.input.InputBridge.isKeyPressed(mc, keyCode);
         ModuleSafetyManager.setKeyPressed(this, mc.options.backKey, pressed);
     }
 }

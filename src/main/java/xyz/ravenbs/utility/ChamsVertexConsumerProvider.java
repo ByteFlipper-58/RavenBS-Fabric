@@ -36,7 +36,7 @@ public class ChamsVertexConsumerProvider implements VertexConsumerProvider {
                 java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("texture=Texture\\[id=([^,]+)");
                 java.util.regex.Matcher matcher = pattern.matcher(layerStr);
                 if (matcher.find()) {
-                    resolvedTexture = new Identifier(matcher.group(1));
+                    resolvedTexture = xyz.ravenbs.platform.IdentifierBridge.of(matcher.group(1));
                 }
             } catch (Exception ignored) {}
 
@@ -65,15 +65,26 @@ public class ChamsVertexConsumerProvider implements VertexConsumerProvider {
             this.second = second;
         }
 
+        //? if >=1.21.11 {
+        /*@Override public VertexConsumer vertex(float x, float y, float z) { first.vertex(x, y, z); second.vertex(x, y, z); return this; }
+        *///?} else {
         @Override public VertexConsumer vertex(double x, double y, double z) { first.vertex(x, y, z); second.vertex(x, y, z); return this; }
+        //?}
         @Override public VertexConsumer color(int red, int green, int blue, int alpha) { first.color(red, green, blue, alpha); second.color(red, green, blue, alpha); return this; }
+        //? if >=1.21.11 {
+        /*@Override public VertexConsumer color(int color) { first.color(color); second.color(color); return this; }
+        *///?}
         @Override public VertexConsumer texture(float u, float v) { first.texture(u, v); second.texture(u, v); return this; }
         @Override public VertexConsumer overlay(int u, int v) { first.overlay(u, v); second.overlay(u, v); return this; }
         @Override public VertexConsumer light(int u, int v) { first.light(u, v); second.light(u, v); return this; }
         @Override public VertexConsumer normal(float x, float y, float z) { first.normal(x, y, z); second.normal(x, y, z); return this; }
+        //? if >=1.21.11 {
+        /*@Override public VertexConsumer lineWidth(float width) { first.lineWidth(width); second.lineWidth(width); return this; }
+        *///?} else {
         @Override public void next() { first.next(); second.next(); }
         @Override public void fixedColor(int red, int green, int blue, int alpha) { first.fixedColor(red, green, blue, alpha); second.fixedColor(red, green, blue, alpha); }
         @Override public void unfixColor() { first.unfixColor(); second.unfixColor(); }
+        //?}
     }
 }
 

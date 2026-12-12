@@ -171,7 +171,7 @@ public class ModuleManager {
         }
     }
     
-    public static void onRenderWorld(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
+    public static void onRenderWorld(xyz.ravenbs.platform.render.WorldRenderFrame context) {
         for (Module m : getDispatchOrder()) {
             if (m.isEnabled() && !isModuleFaulted(m)) {
                 try {
@@ -466,7 +466,17 @@ public class ModuleManager {
     }
 
     public static Module getModuleById(String id) {
-        return modulesById.get(id);
+        Module module = modulesById.get(id);
+        if (module != null) {
+            return module;
+        }
+        // Keep callers and persisted HUD/config references compatible with pre-migration class IDs.
+        for (Module candidate : modules) {
+            if (candidate.getLegacyId().equals(id)) {
+                return candidate;
+            }
+        }
+        return null;
     }
     
     public static Module getModule(Class<? extends Module> clazz) {

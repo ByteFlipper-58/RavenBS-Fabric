@@ -60,17 +60,22 @@ public final class HudLayout {
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-            renderBackground(context);
+            renderBackground(context/*? >=1.21.11 {*//*, mouseX, mouseY, delta*//*?}*/);
             renderer.render(context, getX(), getY(), getScale());
             int scaledWidth = Math.round(widgetWidth * getScale());
             int scaledHeight = Math.round(widgetHeight * getScale());
-            context.drawBorder(getX(), getY(), scaledWidth, scaledHeight, 0xFFFFFFFF);
+            xyz.ravenbs.platform.render.GuiRenderBridge.drawBorder(context, getX(), getY(), scaledWidth, scaledHeight, 0xFFFFFFFF);
             context.drawCenteredTextWithShadow(textRenderer, "Drag HUD. ESC to close.", width / 2, 12, 0xFFFFFFFF);
             super.render(context, mouseX, mouseY, delta);
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean /*? >=1.21.11 {*//*mouseClicked(net.minecraft.client.gui.Click click, boolean doubled)*//*?} else {*/mouseClicked(double mouseX, double mouseY, int button)/*?}*/ {
+            //? if >=1.21.11 {
+            /*double mouseX = click.x();
+            double mouseY = click.y();
+            int button = click.button();
+            *///?}
             int scaledWidth = Math.round(widgetWidth * getScale());
             int scaledHeight = Math.round(widgetHeight * getScale());
             if (button == 0 && mouseX >= getX() && mouseX <= getX() + scaledWidth
@@ -80,23 +85,27 @@ public final class HudLayout {
                 dragY = (int) mouseY - getY();
                 return true;
             }
-            return super.mouseClicked(mouseX, mouseY, button);
+            return /*? >=1.21.11 {*//*super.mouseClicked(click, doubled)*//*?} else {*/super.mouseClicked(mouseX, mouseY, button)/*?}*/;
         }
 
         @Override
-        public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        public boolean /*? >=1.21.11 {*//*mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY)*//*?} else {*/mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY)/*?}*/ {
+            //? if >=1.21.11 {
+            /*double mouseX = click.x();
+            double mouseY = click.y();
+            *///?}
             if (dragging) {
                 x.setValue(Math.max(0, mouseX - dragX));
                 y.setValue(Math.max(0, mouseY - dragY));
                 return true;
             }
-            return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+            return /*? >=1.21.11 {*//*super.mouseDragged(click, deltaX, deltaY)*//*?} else {*/super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)/*?}*/;
         }
 
         @Override
-        public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        public boolean /*? >=1.21.11 {*//*mouseReleased(net.minecraft.client.gui.Click click)*//*?} else {*/mouseReleased(double mouseX, double mouseY, int button)/*?}*/ {
             dragging = false;
-            return super.mouseReleased(mouseX, mouseY, button);
+            return /*? >=1.21.11 {*//*super.mouseReleased(click)*//*?} else {*/super.mouseReleased(mouseX, mouseY, button)/*?}*/;
         }
     }
 }

@@ -155,15 +155,8 @@ public class ClickGuiScreen extends Screen {
             context.fill(modX + modW - 3, scrollbarY, modX + modW, scrollbarY + scrollbarH, new Color(255,255,255,120).getRGB());
         }
         
-        int scaleFactor = (int) net.minecraft.client.MinecraftClient.getInstance().getWindow().getScaleFactor();
-        int windowHeight = net.minecraft.client.MinecraftClient.getInstance().getWindow().getFramebufferHeight();
-        int scissorX = modX * scaleFactor;
-        int scissorY = windowHeight - (modY + visibleH) * scaleFactor;
-        int scissorW = modW * scaleFactor;
-        int scissorH = visibleH * scaleFactor;
-        
         if (needsScroll) {
-            com.mojang.blaze3d.systems.RenderSystem.enableScissor(scissorX, scissorY, scissorW, scissorH);
+            xyz.ravenbs.platform.render.GuiRenderBridge.enableScissor(context, modX, modY, modW, visibleH);
         }
         
         int currentY = modY - modulesScrollY;
@@ -200,9 +193,9 @@ public class ClickGuiScreen extends Screen {
                 }
                 
                 if (isActive) {
-                    if (needsScroll) com.mojang.blaze3d.systems.RenderSystem.disableScissor();
+                    if (needsScroll) xyz.ravenbs.platform.render.GuiRenderBridge.disableScissor(context);
                     renderSettings(context, mouseX, mouseY, mod, modX + modW, Math.max(currentY, modY), delta);
-                    if (needsScroll) com.mojang.blaze3d.systems.RenderSystem.enableScissor(scissorX, scissorY, scissorW, scissorH);
+                    if (needsScroll) xyz.ravenbs.platform.render.GuiRenderBridge.enableScissor(context, modX, modY, modW, visibleH);
                 }
                 
                 currentY += 16;
@@ -212,7 +205,7 @@ public class ClickGuiScreen extends Screen {
         cat.clearLayoutOverride();
         
         if (needsScroll) {
-            com.mojang.blaze3d.systems.RenderSystem.disableScissor();
+            xyz.ravenbs.platform.render.GuiRenderBridge.disableScissor(context);
         }
     }
     
@@ -277,7 +270,12 @@ public class ClickGuiScreen extends Screen {
     }
     
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean /*? >=1.21.11 {*//*mouseClicked(net.minecraft.client.gui.Click click, boolean doubled)*//*?} else {*/mouseClicked(double mouseX, double mouseY, int button)/*?}*/ {
+         //? if >=1.21.11 {
+         /*double mouseX = click.x();
+         double mouseY = click.y();
+         int button = click.button();
+         *///?}
          // Route based on Sticky State
          if (stickyModule != null && stickyCategory != null) {
                 SettingsLayout settingsLayout = getSettingsLayout(stickyCategory, stickyModule);
@@ -335,11 +333,16 @@ public class ClickGuiScreen extends Screen {
                    }
                }
          }
-         return super.mouseClicked(mouseX, mouseY, button);
+         return /*? >=1.21.11 {*//*super.mouseClicked(click, doubled)*//*?} else {*/super.mouseClicked(mouseX, mouseY, button)/*?}*/;
     }
     
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean /*? >=1.21.11 {*//*mouseReleased(net.minecraft.client.gui.Click click)*//*?} else {*/mouseReleased(double mouseX, double mouseY, int button)/*?}*/ {
+         //? if >=1.21.11 {
+         /*double mouseX = click.x();
+         double mouseY = click.y();
+         int button = click.button();
+         *///?}
          if (stickyModule != null) {
              SettingsLayout settingsLayout = stickyCategory != null ? getSettingsLayout(stickyCategory, stickyModule) : null;
              CategoryComponent cat = stickyModule.getParent();
@@ -361,11 +364,11 @@ public class ClickGuiScreen extends Screen {
                  }
              }
          }
-         return super.mouseReleased(mouseX, mouseY, button);
+         return /*? >=1.21.11 {*//*super.mouseReleased(click)*//*?} else {*/super.mouseReleased(mouseX, mouseY, button)/*?}*/;
     }
     
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean /*? >=1.21.11 {*//*mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount)*//*?} else {*/mouseScrolled(double mouseX, double mouseY, double amount)/*?}*/ {
         // Check if hovering modules panel
         if (stickyCategory != null) {
             int modX = stickyCategory.x + stickyCategory.width;
@@ -388,7 +391,7 @@ public class ClickGuiScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return /*? >=1.21.11 {*//*super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount)*//*?} else {*/super.mouseScrolled(mouseX, mouseY, amount)/*?}*/;
     }
 
     private void updateCascadingState(int mouseX, int mouseY) {
@@ -474,7 +477,12 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean /*? >=1.21.11 {*//*charTyped(net.minecraft.client.input.CharInput input)*//*?} else {*/charTyped(char chr, int modifiers)/*?}*/ {
+        //? if >=1.21.11 {
+        /*String inputText = input.asString();
+        char chr = inputText.isEmpty() ? 0 : inputText.charAt(0);
+        int modifiers = input.modifiers();
+        *///?}
         if (stickyModule != null) {
             for (Component s : stickyModule.getSettings()) {
                 if (s instanceof xyz.ravenbs.clickgui.components.impl.StringComponent) {
@@ -482,17 +490,22 @@ public class ClickGuiScreen extends Screen {
                 }
             }
         }
-        return super.charTyped(chr, modifiers);
+        return /*? >=1.21.11 {*//*super.charTyped(input)*//*?} else {*/super.charTyped(chr, modifiers)/*?}*/;
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean /*? >=1.21.11 {*//*keyPressed(net.minecraft.client.input.KeyInput input)*//*?} else {*/keyPressed(int keyCode, int scanCode, int modifiers)/*?}*/ {
+        //? if >=1.21.11 {
+        /*int keyCode = input.key();
+        int scanCode = input.scancode();
+        int modifiers = input.modifiers();
+        *///?}
         if (stickyModule != null) {
             for (Component s : stickyModule.getSettings()) {
                 if (s.keyPressed(keyCode, scanCode, modifiers)) return true;
             }
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return /*? >=1.21.11 {*//*super.keyPressed(input)*//*?} else {*/super.keyPressed(keyCode, scanCode, modifiers)/*?}*/;
     }
 
     @Override

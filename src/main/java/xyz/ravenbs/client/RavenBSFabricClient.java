@@ -5,7 +5,6 @@ import xyz.ravenbs.utility.Utils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 
 import xyz.ravenbs.config.ConfigManager;
@@ -29,18 +28,14 @@ public class RavenBSFabricClient implements ClientModInitializer {
         });
 
         HudRenderCallback.EVENT.register((drawContext, tickDelta) -> {
-            ModuleManager.onRender(drawContext, tickDelta);
+            float frameDelta = /*? >=1.21.11 {*//*tickDelta.getTickProgress(false)*//*?} else {*/tickDelta/*?}*/;
+            ModuleManager.onRender(drawContext, frameDelta);
             if (ModuleManager.bridgeInfo != null && ModuleManager.bridgeInfo.isEnabled()) {
                  xyz.ravenbs.module.impl.render.BridgeInfo.onRender(drawContext);
             }
         });
 
-        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
-            ModuleManager.onRenderWorld(context);
-
-            // Chams: Second render pass with depth disabled
-            xyz.ravenbs.utility.ChamsRenderer.renderChams(context);
-        });
+        xyz.ravenbs.platform.render.WorldRenderBridge.register();
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             ConfigManager.saveActiveConfig();

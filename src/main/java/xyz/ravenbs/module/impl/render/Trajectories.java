@@ -25,7 +25,7 @@ public class Trajectories extends Module {
     }
 
     @Override
-    public void onRenderWorld(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
+    public void onRenderWorld(xyz.ravenbs.platform.render.WorldRenderFrame context) {
         net.minecraft.client.util.math.MatrixStack matrices = context.matrixStack();
         float tickDelta = context.tickDelta();
         if (mc.player == null) return;
@@ -37,7 +37,7 @@ public class Trajectories extends Module {
             double velocity = 0.0;
             
             if (stack.getItem() instanceof BowItem) {
-                float pull = (float)(stack.getMaxUseTime() - mc.player.getItemUseTimeLeft()) / 20.0F;
+                float pull = (float)(xyz.ravenbs.platform.item.ItemBridge.getMaxUseTime(stack, mc.player) - mc.player.getItemUseTimeLeft()) / 20.0F;
                 pull = (pull * pull + pull * 2.0F) / 3.0F;
                 if (pull > 1.0F) pull = 1.0F;
                 if (pull <= 0.1F) return; // Not pulled enough
@@ -53,6 +53,7 @@ public class Trajectories extends Module {
             
             Vec3d motion = Vec3d.fromPolar(pitch, yaw).multiply(velocity);
             
+            //? if <1.21.11 {
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder buffer = tessellator.getBuffer();
             
@@ -64,13 +65,14 @@ public class Trajectories extends Module {
             
             buffer.begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION_COLOR);
             Matrix4f matrix = matrices.peek().getPositionMatrix();
+            //?}
             // Need to transform to world coords relative to camera
             // Let's simplified draw
             
             // Loop sim
             Vec3d cur = pos; // Start at eyes
             // Need to subtract camera pos for rendering
-             Vec3d cam = mc.gameRenderer.getCamera().getPos();
+             Vec3d cam = xyz.ravenbs.platform.world.PositionBridge.camera(mc.gameRenderer.getCamera());
             
             for (int i = 0; i < 100; i++) {
                 Vec3d next = cur.add(motion);
@@ -88,13 +90,25 @@ public class Trajectories extends Module {
                 }
                 
                 // Draw Line
+                //? if >=1.21.11 {
+                /*xyz.ravenbs.platform.render.ModernLineRenderer.drawSegment(context,
+                        cur.subtract(cam), next.subtract(cam), 0f, 1f, 0f, 1f);
+                *///?} else {
                 buffer.vertex(matrix, (float)(cur.x - cam.x), (float)(cur.y - cam.y), (float)(cur.z - cam.z)).color(0, 255, 0, 255).next();
                 buffer.vertex(matrix, (float)(next.x - cam.x), (float)(next.y - cam.y), (float)(next.z - cam.z)).color(0, 255, 0, 255).next();
+                //?}
                 
                 if (hit.getType() != HitResult.Type.MISS) {
                     // Draw box at impact
                     double size = 0.5;
-                    RenderUtils.drawBoxLines(buffer, matrices, new Box(next.x - size/2, next.y, next.z - size/2, next.x + size/2, next.y + size, next.z + size/2).offset(-cam.x, -cam.y, -cam.z), 1f, 0f, 0f, 0.5f);
+                    Box impactBox = new Box(next.x - size/2, next.y, next.z - size/2,
+                            next.x + size/2, next.y + size, next.z + size/2)
+                            .offset(-cam.x, -cam.y, -cam.z);
+                    //? if >=1.21.11 {
+                    /*xyz.ravenbs.platform.render.ModernLineRenderer.drawBox(context, impactBox, 1f, 0f, 0f, 0.5f);
+                    *///?} else {
+                    RenderUtils.drawBoxLines(buffer, matrices, impactBox, 1f, 0f, 0f, 0.5f);
+                    //?}
                     break;
                 }
                 
@@ -103,8 +117,10 @@ public class Trajectories extends Module {
                 motion = motion.subtract(0, gravity, 0); // Gravity
             }
             
+            //? if <1.21.11 {
             tessellator.draw();
             RenderSystem.enableDepthTest();
+            //?}
         }
     }
 }

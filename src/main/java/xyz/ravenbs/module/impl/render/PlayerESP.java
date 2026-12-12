@@ -6,7 +6,7 @@ import xyz.ravenbs.module.setting.impl.ButtonSetting;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
 import xyz.ravenbs.utility.Utils;
 import xyz.ravenbs.utility.RenderUtils;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -34,11 +34,11 @@ public class PlayerESP extends Module {
     }
 
     @Override
-    public void onRenderWorld(WorldRenderContext context) {
+    public void onRenderWorld(WorldRenderFrame context) {
         if (mc.world == null || mc.player == null) return;
         if (!box.isToggled()) return;
         
-        Vec3d camera = context.camera().getPos();
+        Vec3d camera = xyz.ravenbs.platform.world.PositionBridge.camera(context.camera());
         
         for (PlayerEntity player : mc.world.getPlayers()) {
             if (player == mc.player && !renderSelf.isToggled()) continue;
@@ -75,7 +75,7 @@ public class PlayerESP extends Module {
             }
             
             // Interpolate position
-            Vec3d prevPos = new Vec3d(player.prevX, player.prevY, player.prevZ);
+            Vec3d prevPos = xyz.ravenbs.platform.world.PositionBridge.lastRenderPosition(player);
             Vec3d curPos = new Vec3d(player.getX(), player.getY(), player.getZ());
             Vec3d interp = prevPos.lerp(curPos, context.tickDelta());
             
@@ -94,7 +94,7 @@ public class PlayerESP extends Module {
             );
             
             context.matrixStack().push();
-            RenderUtils.drawBox(context.matrixStack(), renderBox, r, g, b, 1.0f);
+            RenderUtils.drawBox(context, renderBox, r, g, b, 1.0f);
             context.matrixStack().pop();
         }
     }

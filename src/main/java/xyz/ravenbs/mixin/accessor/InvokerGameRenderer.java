@@ -7,6 +7,11 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(GameRenderer.class)
 public interface InvokerGameRenderer {
+    //? if >=1.21.11 {
+    /*@Invoker("setPostProcessor")
+    void invokeSetPostProcessor(Identifier id);
+    *///?} else {
     @Invoker("loadPostProcessor")
     void invokeLoadPostProcessor(Identifier id);
+    //?}
 }

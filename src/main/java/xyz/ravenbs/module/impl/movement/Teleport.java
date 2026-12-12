@@ -36,7 +36,7 @@ public class Teleport extends Module {
         double dx = -Math.sin(radians) * distance.getInput();
         double dz = Math.cos(radians) * distance.getInput();
         
-        Vec3d currentPos = mc.player.getPos();
+        Vec3d currentPos = xyz.ravenbs.platform.world.PositionBridge.entity(mc.player);
         mc.player.setPosition(currentPos.x + dx, currentPos.y, currentPos.z + dz);
         
         this.disable();

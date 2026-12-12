@@ -1,6 +1,7 @@
 package xyz.ravenbs.mixin.client;
 
 import xyz.ravenbs.module.ModuleManager;
+import xyz.ravenbs.module.impl.combat.RodAimbot;
 import xyz.ravenbs.module.impl.combat.STap;
 import xyz.ravenbs.module.impl.player.DelayRemover;
 import net.minecraft.client.MinecraftClient;
@@ -51,7 +52,7 @@ public class MixinMinecraftClient {
             ModuleManager.getModule(DelayRemover.class).isEnabled() &&
             DelayRemover.hitDelay != null && DelayRemover.hitDelay.isToggled()) {
             // Reset attack cooldown
-            player.resetLastAttackedTicks();
+            xyz.ravenbs.platform.client.ClientStateBridge.resetAttackCooldown(player);
         }
     }
 
@@ -64,6 +65,14 @@ public class MixinMinecraftClient {
         STap sTap = (STap) ModuleManager.getModule(STap.class);
         if (sTap != null && sTap.isEnabled()) {
             sTap.onAttack(entityHitResult.getEntity());
+        }
+    }
+
+    @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
+    private void onDoItemUse(CallbackInfo ci) {
+        RodAimbot rodAimbot = (RodAimbot) ModuleManager.getModule(RodAimbot.class);
+        if (rodAimbot != null && rodAimbot.requestAimedCast()) {
+            ci.cancel();
         }
     }
 }

@@ -1,4 +1,4 @@
-# RavenBS-Fabric 1.1.0 (Minecraft 1.20.1)
+# RavenBS-Fabric 1.1.0
 
 ![RavenBS Client](img/screenshot_0.png)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -6,12 +6,17 @@
 [![Stars](https://img.shields.io/github/stars/ByteFlipper-58/RavenBS-Fabric?style=flat&logo=github&color=ffd840)](https://github.com/ByteFlipper-58/RavenBS-Fabric/stargazers)
 
 ## Description
-**RavenBS-Fabric** is a powerful utility client for Minecraft 1.20.1 based on **Fabric Loader**. It is a complete port of the legendary [Raven bS++](https://github.com/OlziYT/RavenBS-Plus-Plus), retaining all original functionality while adding modern improvements, better performance, and full localization.
+**RavenBS-Fabric** is a Fabric-based utility client and a port of [Raven bS++](https://github.com/OlziYT/RavenBS-Plus-Plus). The project is being migrated to one shared codebase for Minecraft 1.16.5 through 1.21.11. Configured build targets are listed below; release support additionally requires runtime smoke tests.
+
+| Minecraft | Status | Java |
+| :--- | :--- | :--- |
+| 1.20.1 | Build verified; runtime smoke pending | 17+ |
+| 1.21.11 | Build verified; runtime smoke pending | 21+ |
 
 ## Installation
-1. Download and install **[Fabric Loader](https://fabricmc.net/)** for version 1.20.1.
+1. Download and install **[Fabric Loader](https://fabricmc.net/)** for the exact Minecraft version of the selected JAR.
 2. (Recommended) Install **Fabric API**.
-3. Download the latest `ravenbs-fabric-x.x.x.jar` from the [Releases](https://github.com/ByteFlipper-58/RavenBS-Fabric/releases) section.
+3. Download the JAR whose name ends in `+mc<your Minecraft version>.jar` from [Releases](https://github.com/ByteFlipper-58/RavenBS-Fabric/releases).
 4. Place the JAR file in your `.minecraft/mods` folder.
 5. Launch Minecraft with Fabric.
 
@@ -50,12 +55,17 @@ You can disable the update checker at any time with `.updatecheck off` and re-en
 git clone https://github.com/ByteFlipper-58/RavenBS-Fabric.git   
 cd RavenBS-Fabric
 
-# Build the release JAR
-./gradlew clean remapJar --no-daemon
+# Build, test and collect release JARs for every configured target
+./gradlew clean build --no-daemon
+
+# Or build one target only
+./gradlew :1.20.1:remapJar --no-daemon
+./gradlew :1.21.11:remapJar --no-daemon
 ```
 
-The release file is `build/libs/raven-bs-fabric-1.1.0.jar`. Do not use files
-ending in `-dev.jar` or `-sources.jar` in the Minecraft `mods` folder.
+The aggregate release directory is `build/libs/`. Every production artifact includes its Minecraft target in the filename, for example `raven-bs-fabric-1.1.0+mc1.20.1.jar`. Do not put files ending in `-dev.jar` or `-sources.jar` in the Minecraft `mods` folder.
+
+Version coordinates live in `gradle/versions/<minecraft>.properties`. Shared sources remain under `src/`; Stonecutter exposes them to each version subproject and handles narrowly scoped version branches where Minecraft APIs differ.
 
 ### IDE Setup
 The project uses Gradle to manage dependencies and configuration. You can import the project into IntelliJ IDEA or Eclipse.

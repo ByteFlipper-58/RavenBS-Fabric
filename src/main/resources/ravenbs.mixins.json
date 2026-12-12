@@ -1,11 +1,14 @@
 {
     "required": true,
     "package": "xyz.ravenbs.mixin",
-    "compatibilityLevel": "JAVA_17",
+    "compatibilityLevel": "${mixin_compatibility_level}",
     "mixins": [
         "client.MixinClientPlayerEntity",
         "client.MixinClientPlayerInteractionManager",
+        "client.MixinKeyBindingAccessor",
+        "client.MixinLivingEntityReach",
         "client.MixinMinecraftClient",
+        "client.MixinRenderTickCounter",
         "client.MixinChatInputSuggestor",
         "movement.MixinEntity",
         "render.MixinLivingEntityRenderer",

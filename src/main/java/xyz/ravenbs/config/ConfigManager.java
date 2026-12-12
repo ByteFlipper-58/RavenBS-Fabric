@@ -434,7 +434,11 @@ public class ConfigManager {
         if (root.has(module.getId()) && root.get(module.getId()).isJsonObject()) {
             return root.getAsJsonObject(module.getId());
         }
-        // Existing profiles used the module display name before stable module IDs were introduced.
+        // Profiles written by releases before the multiversion migration used Java class names.
+        if (root.has(module.getLegacyId()) && root.get(module.getLegacyId()).isJsonObject()) {
+            return root.getAsJsonObject(module.getLegacyId());
+        }
+        // The oldest profiles used the display name.
         if (root.has(module.getName()) && root.get(module.getName()).isJsonObject()) {
             return root.getAsJsonObject(module.getName());
         }

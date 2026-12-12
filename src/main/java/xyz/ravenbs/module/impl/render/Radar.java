@@ -75,8 +75,14 @@ public class Radar extends Module {
         
         // Initialize texture if needed
         if (mapTexture == null || mapTexture.getImage().getWidth() != 128) {
+            //? if >=1.21.11 {
+            /*mapTexture = new net.minecraft.client.texture.NativeImageBackedTexture("raven_radar_map", 128, 128, false);
+            mapTextureId = xyz.ravenbs.platform.IdentifierBridge.of("ravenbs", "radar_map");
+            mc.getTextureManager().registerTexture(mapTextureId, mapTexture);
+            *///?} else {
             mapTexture = new net.minecraft.client.texture.NativeImageBackedTexture(128, 128, false);
             mapTextureId = mc.getTextureManager().registerDynamicTexture("raven_radar_map", mapTexture);
+            //?}
         }
         
         net.minecraft.client.texture.NativeImage img = mapTexture.getImage();
@@ -173,9 +179,9 @@ public class Radar extends Module {
         mapTexture.upload();
         
         // Render
-        context.getMatrices().push();
-        context.getMatrices().translate(cx, cy, 0);
-        context.getMatrices().multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(-yaw + 180));
+        xyz.ravenbs.platform.render.GuiRenderBridge.push(context);
+        xyz.ravenbs.platform.render.GuiRenderBridge.translate(context, cx, cy);
+        xyz.ravenbs.platform.render.GuiRenderBridge.rotate(context, -yaw + 180);
         
         // Scale logic: We have 128x128 graphics. We want to fit them into 's' x 's' box.
         // Scale factor = s / 128.0f.
@@ -189,16 +195,20 @@ public class Radar extends Module {
         // So 'Scale' setting is redundant if Map Area is fixed to 128 blocks.
         // Let's just fit texture to box.
         float fitScale = (float)s / 128.0f;
-        context.getMatrices().scale(fitScale, fitScale, 1);
+        xyz.ravenbs.platform.render.GuiRenderBridge.scale(context, fitScale, fitScale);
         
+        // Draw centered 128x128 (goes from -64 to 64)
+        //? if >=1.21.11 {
+        /*context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED,
+                mapTextureId, -64, -64, 0.0f, 0.0f, 128, 128, 128, 128);
+        *///?} else {
         RenderSystem.setShaderTexture(0, mapTextureId);
         RenderSystem.setShader(net.minecraft.client.render.GameRenderer::getPositionTexProgram);
         RenderSystem.enableBlend();
-        
-        // Draw centered 128x128 (goes from -64 to 64)
         context.drawTexture(mapTextureId, -64, -64, 0, 0.0f, 0.0f, 128, 128, 128, 128);
+        //?}
         
-        context.getMatrices().pop();
+        xyz.ravenbs.platform.render.GuiRenderBridge.pop(context);
         
         // --- Entities & Compass ---
         // Need to render these ON TOP, clamped to 's'.

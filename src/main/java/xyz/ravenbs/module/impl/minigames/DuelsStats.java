@@ -4,15 +4,9 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.text.Text;
@@ -26,6 +20,9 @@ import xyz.ravenbs.module.setting.impl.ButtonSetting;
 import xyz.ravenbs.module.setting.impl.DescriptionSetting;
 import xyz.ravenbs.module.setting.impl.ModeSetting;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
+import xyz.ravenbs.platform.effect.EffectBridge;
+import xyz.ravenbs.platform.item.EnchantmentBridge;
+import xyz.ravenbs.platform.item.ItemBridge;
 import xyz.ravenbs.utility.Notification;
 import xyz.ravenbs.utility.NotificationManager;
 import xyz.ravenbs.utility.ServerContext;
@@ -150,15 +147,15 @@ public class DuelsStats extends Module {
 
         animatedHealth = Utils.interpolate(animatedHealth, getHealthPct(opponent), 0.18f);
 
-        context.getMatrices().push();
-        context.getMatrices().translate(posX, posY, 0);
-        context.getMatrices().scale(getScale(), getScale(), 1.0f);
+        xyz.ravenbs.platform.render.GuiRenderBridge.push(context);
+        xyz.ravenbs.platform.render.GuiRenderBridge.translate(context, posX, posY);
+        xyz.ravenbs.platform.render.GuiRenderBridge.scale(context, getScale(), getScale());
         if (isVertical()) {
             renderVertical(context, opponent);
         } else {
             renderHorizontal(context, opponent);
         }
-        context.getMatrices().pop();
+        xyz.ravenbs.platform.render.GuiRenderBridge.pop(context);
     }
 
     private void renderHorizontal(DrawContext context, PlayerEntity target) {
@@ -276,7 +273,7 @@ public class DuelsStats extends Module {
 
         PlayerListEntry entry = mc.getNetworkHandler().getPlayerListEntry(target.getUuid());
         if (entry != null) {
-            context.drawTexture(entry.getSkinTexture(), x, y, 16, 16, 8, 8, 8, 8, 64, 64);
+            xyz.ravenbs.platform.render.PlayerSkinBridge.drawHead(context, entry, x, y, 16);
         }
     }
 
@@ -335,7 +332,7 @@ public class DuelsStats extends Module {
             return;
         }
 
-        boolean middleDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        boolean middleDown = xyz.ravenbs.platform.input.InputBridge.isMouseButtonPressed(mc, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_MIDDLE);
         if (!middleDown) {
             wasMiddleClickDown = false;
             return;
@@ -499,7 +496,7 @@ public class DuelsStats extends Module {
 
         List<String> parts = new ArrayList<>();
         for (StatusEffectInstance effect : player.getStatusEffects()) {
-            String id = Registries.STATUS_EFFECT.getId(effect.getEffectType()).getPath();
+            String id = EffectBridge.getIdPath(effect);
             if (effect.getDuration() <= 0) {
                 continue;
             }
@@ -568,7 +565,7 @@ public class DuelsStats extends Module {
         score += getArmorEnchantScore(player) * 0.7;
 
         for (StatusEffectInstance effect : player.getStatusEffects()) {
-            String id = Registries.STATUS_EFFECT.getId(effect.getEffectType()).getPath();
+            String id = EffectBridge.getIdPath(effect);
             if (id.contains("strength")) score += 3.5 + effect.getAmplifier();
             if (id.contains("speed")) score += 1.2 + (effect.getAmplifier() * 0.5);
             if (id.contains("regeneration")) score += 1.7 + (effect.getAmplifier() * 0.6);
@@ -586,11 +583,11 @@ public class DuelsStats extends Module {
 
     private double getArmorEnchantScore(PlayerEntity player) {
         double total = 0.0;
-        for (ItemStack armorStack : player.getArmorItems()) {
-            total += EnchantmentHelper.getLevel(Enchantments.PROTECTION, armorStack);
-            total += EnchantmentHelper.getLevel(Enchantments.BLAST_PROTECTION, armorStack) * 0.5;
-            total += EnchantmentHelper.getLevel(Enchantments.PROJECTILE_PROTECTION, armorStack) * 0.35;
-            total += EnchantmentHelper.getLevel(Enchantments.UNBREAKING, armorStack) * 0.15;
+        for (ItemStack armorStack : ItemBridge.getArmorItems(player)) {
+            total += EnchantmentBridge.getLevel(armorStack, EnchantmentBridge.Kind.PROTECTION);
+            total += EnchantmentBridge.getLevel(armorStack, EnchantmentBridge.Kind.BLAST_PROTECTION) * 0.5;
+            total += EnchantmentBridge.getLevel(armorStack, EnchantmentBridge.Kind.PROJECTILE_PROTECTION) * 0.35;
+            total += EnchantmentBridge.getLevel(armorStack, EnchantmentBridge.Kind.UNBREAKING) * 0.15;
         }
         return total;
     }
@@ -601,18 +598,14 @@ public class DuelsStats extends Module {
         }
 
         double bonus = 0.0;
-        bonus += EnchantmentHelper.getLevel(Enchantments.SHARPNESS, stack) * 1.0;
-        bonus += EnchantmentHelper.getLevel(Enchantments.FIRE_ASPECT, stack) * 0.35;
-        bonus += EnchantmentHelper.getLevel(Enchantments.KNOCKBACK, stack) * 0.2;
+        bonus += EnchantmentBridge.getLevel(stack, EnchantmentBridge.Kind.SHARPNESS) * 1.0;
+        bonus += EnchantmentBridge.getLevel(stack, EnchantmentBridge.Kind.FIRE_ASPECT) * 0.35;
+        bonus += EnchantmentBridge.getLevel(stack, EnchantmentBridge.Kind.KNOCKBACK) * 0.2;
         return bonus;
     }
 
     private double getAttackDamage(ItemStack stack) {
-        double damage = 1.0;
-        for (EntityAttributeModifier modifier : stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(EntityAttributes.GENERIC_ATTACK_DAMAGE)) {
-            damage += modifier.getValue();
-        }
-        return damage;
+        return 1.0 + ItemBridge.getAttackDamageBonus(stack);
     }
 
     private String trimName(String name, int maxLength) {
@@ -711,18 +704,18 @@ public class DuelsStats extends Module {
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-            this.renderBackground(context);
+            this.renderBackground(context/*? >=1.21.11 {*//*, mouseX, mouseY, delta*//*?}*/);
 
             int width = getHudWidth();
             int height = getHudHeight();
             int previewBorder = dragging ? 0xFF72C4FF : 0x99FFFFFF;
             context.fill(posX - 2, posY - 2, posX + width + 2, posY + height + 2, new Color(0, 0, 0, 70).getRGB());
             context.fill(posX, posY, posX + width, posY + height, new Color(0, 0, 0, 145).getRGB());
-            context.drawBorder(posX, posY, width, height, previewBorder);
+            xyz.ravenbs.platform.render.GuiRenderBridge.drawBorder(context, posX, posY, width, height, previewBorder);
 
-            context.getMatrices().push();
-            context.getMatrices().translate(posX, posY, 0);
-            context.getMatrices().scale(getScale(), getScale(), 1.0f);
+            xyz.ravenbs.platform.render.GuiRenderBridge.push(context);
+            xyz.ravenbs.platform.render.GuiRenderBridge.translate(context, posX, posY);
+            xyz.ravenbs.platform.render.GuiRenderBridge.scale(context, getScale(), getScale());
 
             if (isVertical()) {
                 context.drawCenteredTextWithShadow(mc.textRenderer, Text.of(tr("raven.duelsstats.preview.title")), getBaseHudWidth() / 2, 10, 0xFFFFFFFF);
@@ -779,7 +772,7 @@ public class DuelsStats extends Module {
                 }
             }
 
-            context.getMatrices().pop();
+            xyz.ravenbs.platform.render.GuiRenderBridge.pop(context);
 
             renderControlPanel(context, mouseX, mouseY);
 
@@ -787,7 +780,12 @@ public class DuelsStats extends Module {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean /*? >=1.21.11 {*//*mouseClicked(net.minecraft.client.gui.Click click, boolean doubled)*//*?} else {*/mouseClicked(double mouseX, double mouseY, int button)/*?}*/ {
+            //? if >=1.21.11 {
+            /*double mouseX = click.x();
+            double mouseY = click.y();
+            int button = click.button();
+            *///?}
             if (button == 0 && handleControlClick(mouseX, mouseY)) {
                 return true;
             }
@@ -800,11 +798,11 @@ public class DuelsStats extends Module {
                 dragY = (int) mouseY - posY;
                 return true;
             }
-            return super.mouseClicked(mouseX, mouseY, button);
+            return /*? >=1.21.11 {*//*super.mouseClicked(click, doubled)*//*?} else {*/super.mouseClicked(mouseX, mouseY, button)/*?}*/;
         }
 
         @Override
-        public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        public boolean /*? >=1.21.11 {*//*mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount)*//*?} else {*/mouseScrolled(double mouseX, double mouseY, double amount)/*?}*/ {
             int width = getHudWidth();
             int height = getHudHeight();
             if (mouseX >= posX && mouseX <= posX + width && mouseY >= posY && mouseY <= posY + height) {
@@ -813,11 +811,15 @@ public class DuelsStats extends Module {
                 clampHudPosition(this.width, this.height);
                 return true;
             }
-            return super.mouseScrolled(mouseX, mouseY, amount);
+            return /*? >=1.21.11 {*//*super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount)*//*?} else {*/super.mouseScrolled(mouseX, mouseY, amount)/*?}*/;
         }
 
         @Override
-        public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        public boolean /*? >=1.21.11 {*//*mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY)*//*?} else {*/mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY)/*?}*/ {
+            //? if >=1.21.11 {
+            /*double mouseX = click.x();
+            double mouseY = click.y();
+            *///?}
             if (draggingSizeSlider) {
                 updateScaleFromMouse(mouseX);
                 return true;
@@ -828,23 +830,26 @@ public class DuelsStats extends Module {
                 clampHudPosition(this.width, this.height);
                 return true;
             }
-            return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+            return /*? >=1.21.11 {*//*super.mouseDragged(click, deltaX, deltaY)*//*?} else {*/super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)/*?}*/;
         }
 
         @Override
-        public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        public boolean /*? >=1.21.11 {*//*mouseReleased(net.minecraft.client.gui.Click click)*//*?} else {*/mouseReleased(double mouseX, double mouseY, int button)/*?}*/ {
             dragging = false;
             draggingSizeSlider = false;
-            return super.mouseReleased(mouseX, mouseY, button);
+            return /*? >=1.21.11 {*//*super.mouseReleased(click)*//*?} else {*/super.mouseReleased(mouseX, mouseY, button)/*?}*/;
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        public boolean /*? >=1.21.11 {*//*keyPressed(net.minecraft.client.input.KeyInput input)*//*?} else {*/keyPressed(int keyCode, int scanCode, int modifiers)/*?}*/ {
+            //? if >=1.21.11 {
+            /*int keyCode = input.key();
+            *///?}
             if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_T) {
                 targetMode.cycle();
                 return true;
             }
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return /*? >=1.21.11 {*//*super.keyPressed(input)*//*?} else {*/super.keyPressed(keyCode, scanCode, modifiers)/*?}*/;
         }
 
         private void renderControlPanel(DrawContext context, int mouseX, int mouseY) {
@@ -857,7 +862,7 @@ public class DuelsStats extends Module {
             context.fill(panelX + 2, panelY + 2, panelX + panelWidth + 2, panelY + panelHeight + 2, new Color(0, 0, 0, 52).getRGB());
             context.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, new Color(11, 15, 23, 214).getRGB());
             context.fill(panelX, panelY, panelX + panelWidth, panelY + 1, 0xCC57B9FF);
-            context.drawBorder(panelX, panelY, panelWidth, panelHeight, 0x32FFFFFF);
+            xyz.ravenbs.platform.render.GuiRenderBridge.drawBorder(context, panelX, panelY, panelWidth, panelHeight, 0x32FFFFFF);
 
             context.drawText(mc.textRenderer, tr("raven.duelsstats.editor.title"), panelX + 10, panelY + 7, 0xFFFFFFFF, true);
             context.drawText(mc.textRenderer, trimToWidth(tr("raven.duelsstats.editor.description"), panelWidth - 20), panelX + 10, panelY + 18, 0x93A6BF, false);
@@ -874,7 +879,7 @@ public class DuelsStats extends Module {
             int border = hovered ? 0x62FFFFFF : 0x22FFFFFF;
             context.fill(x, y, x + width, y + height, bg);
             context.fill(x, y, x + 3, y + height, accentColor);
-            context.drawBorder(x, y, width, height, border);
+            xyz.ravenbs.platform.render.GuiRenderBridge.drawBorder(context, x, y, width, height, border);
 
             int innerWidth = width - 14;
             int labelMaxWidth = Math.max(28, innerWidth / 2);
@@ -890,7 +895,7 @@ public class DuelsStats extends Module {
             boolean hovered = isHovering(mouseX, mouseY, x, y, width, height);
             context.fill(x, y, x + width, y + height, hovered ? new Color(21, 28, 39, 228).getRGB() : new Color(15, 20, 29, 214).getRGB());
             context.fill(x, y, x + 3, y + height, 0xE6A98CFF);
-            context.drawBorder(x, y, width, height, hovered || draggingSizeSlider ? 0x62FFFFFF : 0x22FFFFFF);
+            xyz.ravenbs.platform.render.GuiRenderBridge.drawBorder(context, x, y, width, height, hovered || draggingSizeSlider ? 0x62FFFFFF : 0x22FFFFFF);
 
             context.drawText(mc.textRenderer, tr("raven.setting.size"), x + 6, y + 3, 0x93A6BF, false);
             String valueText = String.format(Locale.ROOT, "%.0f%%", hudScale.getInput() * 100.0);

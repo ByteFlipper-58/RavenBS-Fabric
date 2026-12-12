@@ -43,8 +43,8 @@ public class Indicators extends Module {
             if (!shouldRender(entity)) continue;
             
             // Calculate direction to entity
-            Vec3d entityPos = entity.getPos();
-            Vec3d selfPos = mc.player.getPos();
+            Vec3d entityPos = xyz.ravenbs.platform.world.PositionBridge.entity(entity);
+            Vec3d selfPos = xyz.ravenbs.platform.world.PositionBridge.entity(mc.player);
             
             double dx = entityPos.x - selfPos.x;
             double dz = entityPos.z - selfPos.z;

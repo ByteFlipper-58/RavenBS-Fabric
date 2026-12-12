@@ -13,8 +13,7 @@ public class Utils {
         if (mc.player == null) return false;
         net.minecraft.item.ItemStack stack = mc.player.getMainHandStack();
         if (stack == null) return false;
-        net.minecraft.item.Item item = stack.getItem();
-        return item instanceof net.minecraft.item.SwordItem || item instanceof net.minecraft.item.AxeItem;
+        return xyz.ravenbs.platform.item.ItemBridge.isMeleeWeapon(stack);
     }
     
     public static boolean isHoldingBlock() {
@@ -73,14 +72,16 @@ public class Utils {
     }
     
     public static boolean isMoving() {
-        return MinecraftClient.getInstance().player.input.movementForward != 0 || MinecraftClient.getInstance().player.input.movementSideways != 0;
+        net.minecraft.client.input.Input input = MinecraftClient.getInstance().player.input;
+        return xyz.ravenbs.platform.input.MovementBridge.forward(input) != 0
+                || xyz.ravenbs.platform.input.MovementBridge.sideways(input) != 0;
     }
     
     public static void setSpeed(double speed) {
         net.minecraft.client.network.ClientPlayerEntity player = MinecraftClient.getInstance().player;
         float yaw = player.getYaw();
-        double forward = player.input.movementForward;
-        double strafe = player.input.movementSideways;
+        double forward = xyz.ravenbs.platform.input.MovementBridge.forward(player.input);
+        double strafe = xyz.ravenbs.platform.input.MovementBridge.sideways(player.input);
         
         if (forward == 0 && strafe == 0) {
             player.setVelocity(0, player.getVelocity().y, 0);

@@ -16,7 +16,7 @@ public class BreakProgress extends Module {
     // RavenBS usually highlights the block being broken.
     
     @Override
-    public void onRenderWorld(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
+    public void onRenderWorld(xyz.ravenbs.platform.render.WorldRenderFrame context) {
         if (mc.interactionManager == null || !mc.interactionManager.isBreakingBlock()) {
             return;
         }
@@ -31,6 +31,6 @@ public class BreakProgress extends Module {
         float progress = Math.max(0.0f, Math.min(1.0f, accessor.getCurrentBreakingProgress()));
         int alpha = 80 + (int) (progress * 140.0f);
         Color color = new Color(255, 64 + (int) (progress * 160.0f), 64, alpha);
-        RenderUtils.drawBlockBox(context.matrixStack(), pos, color);
+        RenderUtils.drawBlockBox(context, pos, color);
     }
 }

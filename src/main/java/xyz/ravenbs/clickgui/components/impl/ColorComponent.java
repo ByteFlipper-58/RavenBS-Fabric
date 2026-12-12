@@ -59,7 +59,7 @@ public class ColorComponent extends Component {
         int previewY = y + 2;
         context.fill(previewX, previewY, previewX + 16, previewY + 12, color);
         // Border
-        context.drawBorder(previewX, previewY, 16, 12, new Color(0,0,0).getRGB());
+        xyz.ravenbs.platform.render.GuiRenderBridge.drawBorder(context, previewX, previewY, 16, 12, new Color(0,0,0).getRGB());
         
         // Render Arrow?
         String arrow = isExpanded ? "-" : "+";

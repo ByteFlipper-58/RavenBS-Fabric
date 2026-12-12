@@ -43,7 +43,11 @@ public class Freecam extends Module {
         dummy.copyPositionAndRotation(mc.player);
         dummy.setHeadYaw(mc.player.getHeadYaw());
         dummy.getInventory().clone(mc.player.getInventory());
+        //? if >=1.21.11 {
+        /*mc.world.addEntity(dummy);
+        *///?} else {
         mc.world.addEntity(-100, dummy);
+        //?}
         
         // In 1.20, we don't switch RenderViewEntity usually for Freecam, 
         // we keep the player as the controller but change input logic to "fly" noclip.

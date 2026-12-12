@@ -4,7 +4,6 @@ import xyz.ravenbs.clickgui.components.Component;
 import xyz.ravenbs.module.Module;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 import java.awt.Color;
@@ -46,9 +45,9 @@ public class BindComponent extends Component {
             } else if (key < 0) {
                 // Mouse Button
                 int button = -100 - key;
-                keyName = InputUtil.Type.MOUSE.createFromCode(button).getLocalizedText().getString().toUpperCase();
+                keyName = xyz.ravenbs.platform.input.InputBridge.mouseButtonName(button);
             } else {
-                keyName = InputUtil.fromKeyCode(key, 0).getLocalizedText().getString().toUpperCase();
+                keyName = xyz.ravenbs.platform.input.InputBridge.keyName(key, 0);
                 // Fallback for unknown
                 if (keyName.isEmpty()) keyName = "#" + key; 
             }

@@ -2,11 +2,9 @@ package xyz.ravenbs.module.impl.combat;
 
 import xyz.ravenbs.module.Module;
 import xyz.ravenbs.module.ModuleCategory;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
+import xyz.ravenbs.platform.item.ItemBridge;
 
 public class AutoWeapon extends Module {
     public AutoWeapon() {
@@ -27,12 +25,8 @@ public class AutoWeapon extends Module {
                 ItemStack stack = mc.player.getInventory().getStack(i);
                 if (stack.isEmpty()) continue;
                 
-                float damage = 0;
-                if (stack.getItem() instanceof SwordItem) {
-                    damage = ((SwordItem)stack.getItem()).getAttackDamage() + 1; // +1 base
-                } else if (stack.getItem() instanceof AxeItem) {
-                    damage = ((AxeItem)stack.getItem()).getAttackDamage() + 1;
-                }
+                if (!ItemBridge.isMeleeWeapon(stack)) continue;
+                float damage = (float) ItemBridge.getAttackDamageBonus(stack) + 1; // +1 base
                 
                 // Add enchantments helper if needed, but for simplicity just base damage
                 
@@ -43,7 +37,7 @@ public class AutoWeapon extends Module {
             }
             
             if (bestSlot != -1) {
-                mc.player.getInventory().selectedSlot = bestSlot;
+                xyz.ravenbs.platform.inventory.InventoryBridge.setSelectedSlot(mc.player.getInventory(), bestSlot);
             }
         }
     }

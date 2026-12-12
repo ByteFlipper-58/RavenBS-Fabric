@@ -37,8 +37,8 @@ public class Arrows extends Module {
             if (xyz.ravenbs.module.impl.world.AntiBot.isBot(player)) continue;
             
             // Calculate direction to player
-            Vec3d playerPos = player.getPos();
-            Vec3d selfPos = mc.player.getPos();
+            Vec3d playerPos = xyz.ravenbs.platform.world.PositionBridge.entity(player);
+            Vec3d selfPos = xyz.ravenbs.platform.world.PositionBridge.entity(mc.player);
             
             double dx = playerPos.x - selfPos.x;
             double dz = playerPos.z - selfPos.z;

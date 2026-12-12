@@ -27,14 +27,12 @@ public class Velocity extends Module {
 
         if (e.getPacket() instanceof EntityVelocityUpdateS2CPacket) {
             EntityVelocityUpdateS2CPacket packet = (EntityVelocityUpdateS2CPacket) e.getPacket();
-            if (packet.getId() == mc.player.getId()) {
+            if (xyz.ravenbs.platform.network.PacketBridge.getEntityId(packet) == mc.player.getId()) {
                 if (horizontal.getInput() == 0 && vertical.getInput() == 0) {
                     e.setCancelled(true);
                 } else {
-                    xyz.ravenbs.mixin.accessor.AccessorEntityVelocityUpdateS2CPacket accessor = (xyz.ravenbs.mixin.accessor.AccessorEntityVelocityUpdateS2CPacket) packet;
-                    accessor.setVelocityX((int)(accessor.getVelocityX() * horizontal.getInput() / 100.0));
-                    accessor.setVelocityY((int)(accessor.getVelocityY() * vertical.getInput() / 100.0));
-                    accessor.setVelocityZ((int)(accessor.getVelocityZ() * horizontal.getInput() / 100.0));
+                    xyz.ravenbs.platform.network.PacketBridge.scaleVelocity(packet,
+                            horizontal.getInput() / 100.0, vertical.getInput() / 100.0);
                 }
             }
         } else if (e.getPacket() instanceof ExplosionS2CPacket) {
@@ -42,10 +40,8 @@ public class Velocity extends Module {
             if (horizontal.getInput() == 0 && vertical.getInput() == 0) {
                 e.setCancelled(true);
             } else {
-                xyz.ravenbs.mixin.accessor.AccessorExplosionS2CPacket accessor = (xyz.ravenbs.mixin.accessor.AccessorExplosionS2CPacket) packet;
-                accessor.setPlayerVelocityX((float)(accessor.getPlayerVelocityX() * horizontal.getInput() / 100.0));
-                accessor.setPlayerVelocityY((float)(accessor.getPlayerVelocityY() * vertical.getInput() / 100.0));
-                accessor.setPlayerVelocityZ((float)(accessor.getPlayerVelocityZ() * horizontal.getInput() / 100.0));
+                xyz.ravenbs.platform.network.PacketBridge.scaleExplosionKnockback(packet,
+                        horizontal.getInput() / 100.0, vertical.getInput() / 100.0);
             }
         }
     }

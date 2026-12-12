@@ -22,7 +22,11 @@ public class MixinGameRenderer {
     
     // Remove nausea effect
     @Inject(method = "renderWorld", at = @At("HEAD"))
-    private void onRenderWorld(float tickDelta, long limitTime, MatrixStack matrices, CallbackInfo ci) {
+    private void onRenderWorld(
+        /*? >=1.21.11 {*//*net.minecraft.client.render.RenderTickCounter tickCounter,*//*?} else {*/
+        float tickDelta, long limitTime, MatrixStack matrices,
+        /*?}*/ CallbackInfo ci
+    ) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player != null && ModuleManager.getModule(Potions.class) != null && 
             ModuleManager.getModule(Potions.class).isEnabled()) {

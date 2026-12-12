@@ -14,6 +14,6 @@ public class Chams extends Module {
         super("Chams", ModuleCategory.render);
         this.registerSetting(description = new DescriptionSetting("See players through walls."));
         this.registerSetting(ignoreDepth = new ButtonSetting("Ignore Depth", true));
-        this.registerSetting(glowing = new ButtonSetting("Glowing", true));
+        this.registerSetting(glowing = new ButtonSetting("Glowing", false));
     }
 }

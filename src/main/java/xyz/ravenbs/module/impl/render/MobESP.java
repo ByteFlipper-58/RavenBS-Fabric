@@ -13,10 +13,10 @@ public class MobESP extends Module {
     }
 
     @Override
-    public void onRenderWorld(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
+    public void onRenderWorld(xyz.ravenbs.platform.render.WorldRenderFrame context) {
         for (Entity e : mc.world.getEntities()) {
             if (e instanceof MobEntity) {
-                RenderUtils.drawEntityBox(context.matrixStack(), e, java.awt.Color.ORANGE);
+                RenderUtils.drawEntityBox(context, e, java.awt.Color.ORANGE);
             }
         }
     }

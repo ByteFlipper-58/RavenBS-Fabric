@@ -50,12 +50,12 @@ public class MurderMystery extends Module {
     }
     
     @Override
-    public void onRenderWorld(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
+    public void onRenderWorld(xyz.ravenbs.platform.render.WorldRenderFrame context) {
         for (PlayerEntity p : murderers) {
-            RenderUtils.drawEntityBox(context.matrixStack(), p, Color.RED);
+            RenderUtils.drawEntityBox(context, p, Color.RED);
         }
         for (PlayerEntity p : detectives) {
-            RenderUtils.drawEntityBox(context.matrixStack(), p, Color.BLUE);
+            RenderUtils.drawEntityBox(context, p, Color.BLUE);
         }
     }
 }

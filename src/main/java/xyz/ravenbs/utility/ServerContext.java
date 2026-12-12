@@ -76,7 +76,8 @@ public final class ServerContext {
 
     private static String readSidebarTitle(MinecraftClient client) {
         Scoreboard scoreboard = client.world.getScoreboard();
-        ScoreboardObjective objective = scoreboard.getObjectiveForSlot(1);
+        ScoreboardObjective objective = scoreboard.getObjectiveForSlot(
+                /*? >=1.21.11 {*//*net.minecraft.scoreboard.ScoreboardDisplaySlot.SIDEBAR*//*?} else {*/1/*?}*/);
         return objective == null ? "" : objective.getDisplayName().getString() + " " + objective.getName();
     }
 

@@ -45,6 +45,7 @@ public class MixinClientPlayerInteractionManager {
         }
     }
 
+    //? if <1.21.11 {
     @Inject(method = "getReachDistance", at = @At("RETURN"), cancellable = true)
     private void onGetReachDistance(CallbackInfoReturnable<Float> cir) {
         Reach reach = (Reach) ModuleManager.getModule(Reach.class);
@@ -58,5 +59,6 @@ public class MixinClientPlayerInteractionManager {
 
         cir.setReturnValue((float) Reach.getReach());
     }
+    //?}
 }
 

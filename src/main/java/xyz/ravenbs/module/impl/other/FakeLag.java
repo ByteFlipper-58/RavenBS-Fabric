@@ -5,7 +5,11 @@ import xyz.ravenbs.module.Module;
 import xyz.ravenbs.module.ModuleCategory;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
 import net.minecraft.network.packet.Packet;
+//? if >=1.21.11 {
+/*import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
+*///?} else {
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
+//?}
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 
 import java.util.Queue;

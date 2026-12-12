@@ -7,6 +7,11 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(PlayerPositionLookS2CPacket.class)
 public interface AccessorPlayerPositionLookS2CPacket {
+    //? if >=1.21.11 {
+    /*@Mutable
+    @Accessor("change")
+    void setChange(net.minecraft.entity.EntityPosition change);
+    *///?} else {
     @Mutable
     @Accessor("yaw")
     void setYaw(float yaw);
@@ -14,4 +19,5 @@ public interface AccessorPlayerPositionLookS2CPacket {
     @Mutable
     @Accessor("pitch")
     void setPitch(float pitch);
+    //?}
 }

@@ -1,6 +1,6 @@
 package xyz.ravenbs.utility;
 
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 
 /**
  * Chams rendering utility.
@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
  */
 public class ChamsRenderer {
     
-    public static void renderChams(WorldRenderContext context) {
+    public static void renderChams(WorldRenderFrame context) {
         // Chams is implemented via MixinEntityGlowing (isGlowing override)
         // This method is kept for potential future use with custom shaders
     }

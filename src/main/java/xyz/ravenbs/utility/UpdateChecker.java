@@ -104,8 +104,8 @@ public class UpdateChecker {
                 Text siteMsg = Text.translatable("raven.update.site_msg");
                 Text siteLink = Text.literal("§bravenbs.xyz")
                         .styled(style -> style
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://ravenbs.xyz"))
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("raven.update.site_hover")))
+                            .withClickEvent(/*? >=1.21.11 {*//*new ClickEvent.OpenUrl(java.net.URI.create("https://ravenbs.xyz"))*//*?} else {*/new ClickEvent(ClickEvent.Action.OPEN_URL, "https://ravenbs.xyz")/*?}*/)
+                            .withHoverEvent(/*? >=1.21.11 {*//*new HoverEvent.ShowText(Text.translatable("raven.update.site_hover"))*//*?} else {*/new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("raven.update.site_hover"))/*?}*/)
                         );
                 
                 // No prefix for the second line

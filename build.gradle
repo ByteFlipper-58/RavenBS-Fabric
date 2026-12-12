@@ -1,10 +1,38 @@
 plugins {
-    id 'fabric-loom' version '1.9-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.19'
+    id 'dev.kikugie.stonecutter'
     id 'maven-publish'
     id 'java'
 }
 
-version = project.mod_version
+def targetMinecraftVersion = sc.current.version
+def targetPropertiesFile = rootProject.file("gradle/versions/${targetMinecraftVersion}.properties")
+if (!targetPropertiesFile.isFile()) {
+    throw new GradleException("Missing version properties for Minecraft ${targetMinecraftVersion}: ${targetPropertiesFile}")
+}
+
+def targetProperties = new Properties()
+targetPropertiesFile.withInputStream { targetProperties.load(it) }
+
+def requiredTargetProperty = { String name ->
+    def value = targetProperties.getProperty(name)
+    if (value == null || value.isBlank()) {
+        throw new GradleException("Missing '${name}' in ${targetPropertiesFile}")
+    }
+    value
+}
+
+def minecraftVersion = requiredTargetProperty("minecraft_version")
+def yarnMappings = requiredTargetProperty("yarn_mappings")
+def loaderVersion = requiredTargetProperty("loader_version")
+def fabricVersion = requiredTargetProperty("fabric_version")
+def javaRelease = requiredTargetProperty("java_version").toInteger()
+def minecraftDependency = requiredTargetProperty("minecraft_dependency")
+def javaDependency = requiredTargetProperty("java_dependency")
+def loaderDependency = requiredTargetProperty("loader_dependency")
+def mixinCompatibilityLevel = requiredTargetProperty("mixin_compatibility_level")
+
+version = "${project.mod_version}+mc${targetMinecraftVersion}"
 group = project.maven_group
 
 base {
@@ -18,13 +46,14 @@ repositories {
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    minecraft "com.mojang:minecraft:${minecraftVersion}"
+    mappings "net.fabricmc:yarn:${yarnMappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${loaderVersion}"
 
-    // Fabric API
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricVersion}"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
     
     // Config (Optional but recommended)
     // modImplementation "me.shedaniel.cloth:cloth-config-fabric:11.1.118"
@@ -33,15 +62,34 @@ dependencies {
 
 processResources {
     inputs.property "version", project.version
+    inputs.property "minecraft_version", minecraftVersion
+    inputs.property "minecraft_dependency", minecraftDependency
+    inputs.property "java_dependency", javaDependency
+    inputs.property "loader_dependency", loaderDependency
+    inputs.property "mixin_compatibility_level", mixinCompatibilityLevel
 
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand(
+                "version": project.version,
+                "minecraft_version": minecraftVersion,
+                "minecraft_dependency": minecraftDependency,
+                "java_dependency": javaDependency,
+                "loader_dependency": loaderDependency
+        )
+    }
+
+    filesMatching("ravenbs.mixins.json") {
+        expand("mixin_compatibility_level": mixinCompatibilityLevel)
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 17
+    it.options.release = javaRelease
     it.options.encoding = "UTF-8"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 java {
@@ -50,12 +98,12 @@ java {
     // If you remove this line, sources will not be generated.
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.toVersion(javaRelease)
+    targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
 
 jar {
-    from("LICENSE") {
+    from(rootProject.file("LICENSE")) {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
 }

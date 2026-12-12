@@ -3,7 +3,7 @@ package xyz.ravenbs.module.impl.render;
 import xyz.ravenbs.module.Module;
 import xyz.ravenbs.module.ModuleCategory;
 import xyz.ravenbs.utility.RenderUtils;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import xyz.ravenbs.platform.render.WorldRenderFrame;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
@@ -20,7 +20,7 @@ public class ChestESP extends Module {
     }
 
     @Override
-    public void onRenderWorld(WorldRenderContext context) {
+    public void onRenderWorld(WorldRenderFrame context) {
         if (mc.world == null) return;
         
         int mode = (int) style.getInput(); // 0=Box, 1=Chams, 2=Both

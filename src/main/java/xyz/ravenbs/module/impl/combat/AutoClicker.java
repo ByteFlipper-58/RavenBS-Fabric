@@ -5,7 +5,6 @@ import xyz.ravenbs.module.ModuleCategory;
 import xyz.ravenbs.module.setting.impl.ButtonSetting;
 import xyz.ravenbs.module.setting.impl.SliderSetting;
 import xyz.ravenbs.utility.Utils;
-import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Random;
@@ -46,7 +45,7 @@ public class AutoClicker extends Module {
     @Override
     public void onUpdate() {
         if (mc.getWindow() != null) {
-            leftMouseDown = InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_1);
+            leftMouseDown = xyz.ravenbs.platform.input.InputBridge.isMouseButtonPressed(mc, GLFW.GLFW_MOUSE_BUTTON_1);
         } else {
             leftMouseDown = false;
         }

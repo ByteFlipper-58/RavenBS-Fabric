@@ -25,8 +25,12 @@ public class MixinClientConnection {
         }
     }
 
+    //? if >=1.21.11 {
+    /*@Inject(method = "send(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V", at = @At("HEAD"), cancellable = true)
+    *///?} else {
     @Inject(method = "send(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/PacketCallbacks;)V", at = @At("HEAD"), cancellable = true)
-    private void onSend(Packet<?> packet, PacketCallbacks callbacks, CallbackInfo ci) {
+    //?}
+    private void onSend(Packet<?> packet, /*? >=1.21.11 {*//*io.netty.channel.ChannelFutureListener listener, boolean flush,*//*?} else {*/PacketCallbacks callbacks,/*?}*/ CallbackInfo ci) {
         SendPacketEvent event = new SendPacketEvent(packet);
         ModuleManager.onSendPacket(event);
 

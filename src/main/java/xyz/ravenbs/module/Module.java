@@ -6,7 +6,6 @@ import xyz.ravenbs.module.setting.impl.SliderSetting;
 import xyz.ravenbs.utility.Utils;
 import xyz.ravenbs.utility.ModuleSafetyManager;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.util.InputUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,6 +15,7 @@ public abstract class Module {
     protected static MinecraftClient mc = MinecraftClient.getInstance();
 
     private final String id;
+    private final String legacyId;
     protected String name;
     protected ModuleCategory category;
     protected int keycode;
@@ -26,7 +26,12 @@ public abstract class Module {
     private int persistentSettingCount;
     
     public Module(String name, ModuleCategory category, int keycode) {
-        this.id = getClass().getName();
+        this(ModuleId.fromName(name), name, category, keycode);
+    }
+
+    protected Module(String id, String name, ModuleCategory category, int keycode) {
+        this.id = ModuleId.validate(id);
+        this.legacyId = getClass().getName();
         this.name = name;
         this.category = category;
         this.keycode = keycode;
@@ -42,6 +47,11 @@ public abstract class Module {
 
     public final String getId() {
         return id;
+    }
+
+    /** Java class name used by configuration files written before stable IDs were introduced. */
+    public final String getLegacyId() {
+        return legacyId;
     }
     
     public String getLocalizedName() {
@@ -135,7 +145,7 @@ public abstract class Module {
     public void onPostUpdate() {}
     public void onReceivePacket(xyz.ravenbs.event.ReceivePacketEvent e) {}
     public void onSendPacket(xyz.ravenbs.event.SendPacketEvent e) {}
-    public void onRenderWorld(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {}
+    public void onRenderWorld(xyz.ravenbs.platform.render.WorldRenderFrame context) {}
     
     public void disable() {
         setEnabled(false);
@@ -223,6 +233,6 @@ public abstract class Module {
             int button = -100 - this.keycode;
             return org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().getHandle(), button) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         }
-        return InputUtil.isKeyPressed(mc.getWindow().getHandle(), this.keycode);
+        return xyz.ravenbs.platform.input.InputBridge.isKeyPressed(mc, this.keycode);
     }
 }

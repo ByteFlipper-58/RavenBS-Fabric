@@ -2,13 +2,9 @@ package xyz.ravenbs.module.impl.player;
 
 import xyz.ravenbs.module.Module;
 import xyz.ravenbs.module.ModuleCategory;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
+import xyz.ravenbs.platform.item.ItemBridge;
 
 public class AutoSwap extends Module {
     public AutoSwap() {
@@ -36,7 +32,7 @@ public class AutoSwap extends Module {
         
         for (int i = 0; i < 9; i++) {
             ItemStack stack = mc.player.getInventory().getStack(i);
-            if (!(stack.getItem() instanceof SwordItem) && !(stack.getItem() instanceof AxeItem)) {
+            if (!ItemBridge.isMeleeWeapon(stack)) {
                 continue;
             }
 
@@ -47,16 +43,12 @@ public class AutoSwap extends Module {
             }
         }
         
-        if (slot != -1 && mc.player.getInventory().selectedSlot != slot) {
-            mc.player.getInventory().selectedSlot = slot;
+        if (slot != -1 && xyz.ravenbs.platform.inventory.InventoryBridge.getSelectedSlot(mc.player.getInventory()) != slot) {
+            xyz.ravenbs.platform.inventory.InventoryBridge.setSelectedSlot(mc.player.getInventory(), slot);
         }
     }
 
     private double getAttackDamage(ItemStack stack) {
-        double damage = 0.0;
-        for (EntityAttributeModifier modifier : stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(EntityAttributes.GENERIC_ATTACK_DAMAGE)) {
-            damage += modifier.getValue();
-        }
-        return damage;
+        return ItemBridge.getAttackDamageBonus(stack);
     }
 }
